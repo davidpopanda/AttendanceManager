@@ -1,7 +1,5 @@
-package com.church.config;
+package com.church.attendancemanager.config;
 
-import com.church.service.GoogleSheetService;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
