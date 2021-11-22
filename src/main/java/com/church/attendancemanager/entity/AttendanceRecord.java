@@ -1,0 +1,58 @@
+package com.church.attendancemanager.entity;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
+import javax.persistence.Table;
+import javax.persistence.UniqueConstraint;
+import java.util.Date;
+import java.util.List;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@Entity
+public class AttendanceRecord {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+
+    private Integer key;
+
+    @Column(nullable=false)
+    private Date fillDate;
+
+    @Column(nullable=false)
+    private Date classDate;
+
+    @Column(nullable=false)
+    private String applicant;
+
+    @JoinColumn(nullable = false)
+    @ManyToOne
+    private ClassGroup classGroup;
+
+    @Column(nullable=false)
+    @OneToMany
+    private List<Attendance> attendance;
+
+    @Column(nullable=false)
+    private Integer newStudentNum;
+
+    private String newStudentName;
+
+    private Integer subTeacherNum;
+
+}
