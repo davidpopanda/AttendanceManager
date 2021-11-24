@@ -25,11 +25,12 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 @Entity
+@Table(name="ATTENDANCE_RECORD")
 public class AttendanceRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
 
-    private Integer key;
+    private Integer id;
 
     @Column(nullable=false)
     private Date fillDate;

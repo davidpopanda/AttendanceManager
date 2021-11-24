@@ -29,7 +29,7 @@ public class Person {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private Integer key;
+    private Integer id;
 
     private String enName;
 
