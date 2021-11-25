@@ -1,4 +1,4 @@
-package com.church.attendancemanager.entity;
+package com.church.attendancemanager.model.entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -25,31 +25,31 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 @Entity
-@Table(name="ATTENDANCE_RECORD")
+@Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"class_group_id", "classDate"})})
 public class AttendanceRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
 
     private Integer id;
 
-    @Column(nullable=false)
+    @Column(nullable = false)
     private Date fillDate;
 
-    @Column(nullable=false)
+    @Column(nullable = false)
     private Date classDate;
 
-    @Column(nullable=false)
+    @Column(nullable = false)
     private String applicant;
 
     @JoinColumn(nullable = false)
     @ManyToOne
     private ClassGroup classGroup;
 
-    @Column(nullable=false)
+    @Column(nullable = false)
     @OneToMany
     private List<Attendance> attendance;
 
-    @Column(nullable=false)
+    @Column(nullable = false)
     private Integer newStudentNum;
 
     private String newStudentName;

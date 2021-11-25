@@ -1,12 +1,12 @@
 package com.church.attendancemanager;
 
-import com.church.attendancemanager.entity.Attendance;
-import com.church.attendancemanager.entity.AttendanceRecord;
-import com.church.attendancemanager.entity.ClassGroup;
-import com.church.attendancemanager.entity.Grade;
-import com.church.attendancemanager.entity.Person;
-import com.church.attendancemanager.entity.Sex;
-import com.church.attendancemanager.entity.Status;
+import com.church.attendancemanager.model.entity.Attendance;
+import com.church.attendancemanager.model.entity.AttendanceRecord;
+import com.church.attendancemanager.model.entity.ClassGroup;
+import com.church.attendancemanager.model.entity.Grade;
+import com.church.attendancemanager.model.entity.Person;
+import com.church.attendancemanager.model.entity.Sex;
+import com.church.attendancemanager.model.entity.Status;
 import com.church.attendancemanager.repository.AttendanceRecordRepository;
 import com.church.attendancemanager.repository.AttendanceRepository;
 import com.church.attendancemanager.repository.ClassGroupRepository;
@@ -23,6 +23,7 @@ import java.security.GeneralSecurityException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.List;
+
 
 @Slf4j
 @Component
@@ -45,6 +46,10 @@ public class AttendanceManager {
 
     @EventListener(ApplicationReadyEvent.class)
     public void main() {
+//        test();
+    }
+
+    private void test() {
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd");
         try {
             Person ingrid = Person.builder()

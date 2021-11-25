@@ -1,11 +1,10 @@
-package com.church.attendancemanager.entity;
+package com.church.attendancemanager.model.entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.Table;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -14,9 +13,11 @@ import javax.persistence.Enumerated;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.ManyToMany;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
+import javax.persistence.UniqueConstraint;
 import java.util.Date;
-import java.util.List;
 
 @Getter
 @Setter
@@ -24,31 +25,21 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 @Entity
-public class ClassGroup {
-
+@Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"date", "person_id"})})
+public class Attendance {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Integer id;
 
     @Column(nullable = false)
-    private String className;
+    private Date date;
 
-    @ManyToMany
-    private List<Person> students;
-
-    @ManyToMany
-    private List<Person> teachers;
-
-    @Column(nullable = false)
-    private Integer year;
-
-    @Column(nullable = false)
-    private Date startDate;
-
-    @Column(nullable = false)
-    private Date endDate;
+    @JoinColumn(nullable = false)
+    @ManyToOne
+    private Person person;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    private Grade grade;
+    private Status status;
+
 }

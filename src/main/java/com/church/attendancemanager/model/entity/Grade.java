@@ -1,4 +1,4 @@
-package com.church.attendancemanager.entity;
+package com.church.attendancemanager.model.entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -9,5 +9,5 @@ public enum Grade {
     KID,
     ADULT,
     ELDER,
-    UNKNOWN;
+    UNKNOWN
 }

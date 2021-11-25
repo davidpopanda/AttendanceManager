@@ -1,10 +1,11 @@
-package com.church.attendancemanager.entity;
+package com.church.attendancemanager.model.entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -13,32 +14,32 @@ import javax.persistence.Enumerated;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
 import javax.persistence.Table;
-import java.util.Date;
+import javax.persistence.UniqueConstraint;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@ToString
 @Entity
-@Table(name="ATTENDANCE")
-public class Attendance {
+@Table(uniqueConstraints = {@UniqueConstraint(columnNames = {"cnName"})})
+public class Person {
+
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Integer id;
 
-    @Column(nullable=false)
-    private Date date;
+    private String enName;
 
-    @JoinColumn(nullable = false)
-    @ManyToOne
-    private Person person;
+    @Column(nullable = false)
+    private String cnName;
 
-    @Column(nullable=false)
+    private Integer phoneNum;
+
+    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    private Status status;
+    private Sex sex;
 
 }

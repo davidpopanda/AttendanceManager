@@ -1,4 +1,4 @@
-package com.church.attendancemanager.entity;
+package com.church.attendancemanager.model.entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -8,6 +8,6 @@ import lombok.Getter;
 public enum Sex {
     Male,
     Female,
-    Unknown;
+    Unknown
 
 }
