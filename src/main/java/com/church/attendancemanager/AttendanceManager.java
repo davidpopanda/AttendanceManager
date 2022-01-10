@@ -12,12 +12,15 @@ import com.church.attendancemanager.repository.AttendanceRepository;
 import com.church.attendancemanager.repository.ClassGroupRepository;
 import com.church.attendancemanager.repository.PersonRepository;
 import com.church.attendancemanager.service.GoogleSheetService;
+import com.church.attendancemanager.service.WhatsappService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.Nonnull;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.text.ParseException;
@@ -27,29 +30,40 @@ import java.util.List;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class AttendanceManager {
-    @Autowired
-    private GoogleSheetService googleSheetService;
+    @Nonnull
+    final private GoogleSheetService googleSheetService;
 
-    @Autowired
-    private PersonRepository personRepository;
+    @Nonnull
+    final private WhatsappService whatsappService;
 
-    @Autowired
-    private ClassGroupRepository classGroupRepository;
+    @Nonnull
+    final PersonRepository personRepository;
 
-    @Autowired
-    private AttendanceRepository attendanceRepository;
+    @Nonnull
+    final ClassGroupRepository classGroupRepository;
 
-    @Autowired
-    private AttendanceRecordRepository attendanceRecordRepository;
+    @Nonnull
+    final AttendanceRepository attendanceRepository;
+
+    @Nonnull
+    final AttendanceRecordRepository attendanceRecordRepository;
 
 
     @EventListener(ApplicationReadyEvent.class)
     public void main() {
-//        test();
+//        dbTest();
+//        whatsappService.sendMessageTest();
+        try {
+            String message = googleSheetService.getSummary();
+            whatsappService.sendMessageToAll(message);
+        } catch (IOException | GeneralSecurityException e) {
+            e.printStackTrace();
+        }
     }
 
-    private void test() {
+    private void dbTest() {
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd");
         try {
             Person ingrid = Person.builder()
@@ -83,9 +97,9 @@ public class AttendanceManager {
                     .classDate(simpleDateFormat.parse("2021-11-21"))
                     .build();
             attendanceRecordRepository.save(record);
-            googleSheetService.test();
-        } catch (IOException | GeneralSecurityException | ParseException e) {
+        } catch (ParseException e) {
             e.printStackTrace();
         }
     }
+
 }

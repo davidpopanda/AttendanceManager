@@ -83,4 +83,18 @@ public class GoogleSheetService {
             }
         }
     }
+
+    public String getSummary() throws IOException, GeneralSecurityException {
+        final NetHttpTransport HTTP_TRANSPORT = GoogleNetHttpTransport.newTrustedTransport();
+        final String spreadsheetId = "1nsH5c4iYdWZf6g4lbmYrmLlbskevnnwzvL_PSAH0N6o";
+        final String range = "Summary!Q3";
+        Sheets service = new Sheets.Builder(HTTP_TRANSPORT, JSON_FACTORY, getCredentials(HTTP_TRANSPORT))
+                .setApplicationName(APPLICATION_NAME)
+                .build();
+        ValueRange response = service.spreadsheets().values()
+                .get(spreadsheetId, range)
+                .execute();
+        List<List<Object>> values = response.getValues();
+        return values.toString();
+    }
 }
