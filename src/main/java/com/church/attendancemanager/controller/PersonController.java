@@ -59,7 +59,9 @@ public class PersonController {
 			return ResponseEntity.internalServerError().body(e.getMessage());
 		}
 		if (person != null) {
-			URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(person.getId())
+			URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+					.path("/{id}")
+					.buildAndExpand(person.getId())
 					.toUri();
 			return ResponseEntity.created(location).body(person.toString());
 		}

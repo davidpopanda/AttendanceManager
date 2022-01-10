@@ -33,21 +33,26 @@ import lombok.extern.slf4j.Slf4j;
 public class AttendanceManager {
 	@Nonnull
 	final PersonRepository personRepository;
+
 	@Nonnull
 	final ClassGroupRepository classGroupRepository;
+
 	@Nonnull
 	final AttendanceRepository attendanceRepository;
+
 	@Nonnull
 	final AttendanceRecordRepository attendanceRecordRepository;
+
 	@Nonnull
 	final private GoogleSheetService googleSheetService;
+
 	@Nonnull
 	final private WhatsappService whatsappService;
 
 	@EventListener(ApplicationReadyEvent.class)
 	public void main() {
-//        dbTest();
-//        whatsappService.sendMessageTest();
+		// dbTest();
+		// whatsappService.sendMessageTest();
 	}
 
 	private void dbTest() {
@@ -55,16 +60,30 @@ public class AttendanceManager {
 		try {
 			Person ingrid = Person.builder().enName("ingrid").cnName("ingrid").sex(Sex.Female).build();
 			personRepository.save(ingrid);
-			ClassGroup classGroup = ClassGroup.builder().className("Bible class").grade(Grade.ADULT)
-					.startDate(simpleDateFormat.parse("2021-01-01")).endDate(simpleDateFormat.parse("2021-12-31"))
-					.students(List.of(ingrid)).year(2021).build();
+			ClassGroup classGroup = ClassGroup.builder()
+					.className("Bible class")
+					.grade(Grade.ADULT)
+					.startDate(simpleDateFormat.parse("2021-01-01"))
+					.endDate(simpleDateFormat.parse("2021-12-31"))
+					.students(List.of(ingrid))
+					.year(2021)
+					.build();
 			classGroupRepository.save(classGroup);
-			Attendance attendance = Attendance.builder().person(ingrid).date(simpleDateFormat.parse("2021-11-21"))
-					.status(Status.PUNCTUAL).build();
+			Attendance attendance = Attendance.builder()
+					.person(ingrid)
+					.date(simpleDateFormat.parse("2021-11-21"))
+					.status(Status.PUNCTUAL)
+					.build();
 			attendanceRepository.save(attendance);
-			AttendanceRecord record = AttendanceRecord.builder().classGroup(classGroup).attendance(List.of(attendance))
-					.applicant("David").newStudentNum(0).subTeacherNum(0).fillDate(simpleDateFormat.parse("2021-11-23"))
-					.classDate(simpleDateFormat.parse("2021-11-21")).build();
+			AttendanceRecord record = AttendanceRecord.builder()
+					.classGroup(classGroup)
+					.attendance(List.of(attendance))
+					.applicant("David")
+					.newStudentNum(0)
+					.subTeacherNum(0)
+					.fillDate(simpleDateFormat.parse("2021-11-23"))
+					.classDate(simpleDateFormat.parse("2021-11-21"))
+					.build();
 			attendanceRecordRepository.save(record);
 		} catch (ParseException e) {
 			e.printStackTrace();

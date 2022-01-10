@@ -34,8 +34,8 @@ public class GoogleSheetService {
 	private static final String TOKENS_DIRECTORY_PATH = "tokens";
 
 	/**
-	 * Global instance of the scopes required by this quickstart. If modifying these
-	 * scopes, delete your previously saved tokens/ folder.
+	 * Global instance of the scopes required by this quickstart. If modifying
+	 * these scopes, delete your previously saved tokens/ folder.
 	 */
 	private static final List<String> SCOPES = Collections.singletonList(SheetsScopes.SPREADSHEETS_READONLY);
 	private static final String CREDENTIALS_FILE_PATH = "/credentials.json";
@@ -43,9 +43,11 @@ public class GoogleSheetService {
 	/**
 	 * Creates an authorized Credential object.
 	 *
-	 * @param HTTP_TRANSPORT The network HTTP Transport.
+	 * @param HTTP_TRANSPORT
+	 *            The network HTTP Transport.
 	 * @return An authorized Credential object.
-	 * @throws IOException If the credentials.json file cannot be found.
+	 * @throws IOException
+	 *             If the credentials.json file cannot be found.
 	 */
 	private static Credential getCredentials(final NetHttpTransport HTTP_TRANSPORT) throws IOException {
 		// Load client secrets.
@@ -59,7 +61,8 @@ public class GoogleSheetService {
 		GoogleAuthorizationCodeFlow flow = new GoogleAuthorizationCodeFlow.Builder(HTTP_TRANSPORT, JSON_FACTORY,
 				clientSecrets, SCOPES)
 						.setDataStoreFactory(new FileDataStoreFactory(new java.io.File(TOKENS_DIRECTORY_PATH)))
-						.setAccessType("offline").build();
+						.setAccessType("offline")
+						.build();
 		LocalServerReceiver receiver = new LocalServerReceiver.Builder().setPort(8888).build();
 		return new AuthorizationCodeInstalledApp(flow, receiver).authorize("user");
 	}
@@ -70,7 +73,8 @@ public class GoogleSheetService {
 		final String spreadsheetId = "1N0-Jh8LEa1egmDnoAqkZ9DTw1SD_X5tKPw-y-lsKHws";
 		final String range = "查經班!A1:K30";
 		Sheets service = new Sheets.Builder(HTTP_TRANSPORT, JSON_FACTORY, getCredentials(HTTP_TRANSPORT))
-				.setApplicationName(APPLICATION_NAME).build();
+				.setApplicationName(APPLICATION_NAME)
+				.build();
 		ValueRange response = service.spreadsheets().values().get(spreadsheetId, range).execute();
 		List<List<Object>> values = response.getValues();
 		if (values == null || values.isEmpty()) {
@@ -90,7 +94,8 @@ public class GoogleSheetService {
 		final String spreadsheetId = "1nsH5c4iYdWZf6g4lbmYrmLlbskevnnwzvL_PSAH0N6o";
 		final String range = "Summary!Q3";
 		Sheets service = new Sheets.Builder(HTTP_TRANSPORT, JSON_FACTORY, getCredentials(HTTP_TRANSPORT))
-				.setApplicationName(APPLICATION_NAME).build();
+				.setApplicationName(APPLICATION_NAME)
+				.build();
 		ValueRange response = service.spreadsheets().values().get(spreadsheetId, range).execute();
 		List<List<Object>> values = response.getValues();
 		return values.toString();

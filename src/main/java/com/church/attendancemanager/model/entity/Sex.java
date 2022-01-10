@@ -6,6 +6,8 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum Sex {
-	Male, Female, Unknown
+	Male,
+	Female,
+	Unknown
 
 }

@@ -51,8 +51,10 @@ public class ClassGroupController {
 			return ResponseEntity.internalServerError().body(e.getMessage());
 		}
 		if (classGroup != null) {
-			URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
-					.buildAndExpand(classGroup.getId()).toUri();
+			URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+					.path("/{id}")
+					.buildAndExpand(classGroup.getId())
+					.toUri();
 			return ResponseEntity.created(location).body(classGroup.toString());
 		}
 		return ResponseEntity.internalServerError().body("Fatal, check server log");

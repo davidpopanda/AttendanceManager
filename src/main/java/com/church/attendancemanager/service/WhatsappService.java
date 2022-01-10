@@ -31,7 +31,8 @@ public class WhatsappService {
 		Twilio.init(ACCOUNT_SID, AUTH_TOKEN);
 		for (PhoneNumber num : namePhoneNumMap.values()) {
 			Message message = Message
-					.creator(num, new PhoneNumber("whatsapp:+14155238886"), "Message from your own shit app").create();
+					.creator(num, new PhoneNumber("whatsapp:+14155238886"), "Message from your own shit app")
+					.create();
 			System.out.println(message.getSid());
 		}
 	}
