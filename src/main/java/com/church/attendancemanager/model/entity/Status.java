@@ -6,8 +6,5 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum Status {
-    PUNCTUAL,
-    LATE,
-    ABSENT,
-    UNKNOWN
+	PUNCTUAL, LATE, ABSENT, UNKNOWN
 }

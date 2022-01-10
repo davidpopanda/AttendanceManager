@@ -1,40 +1,53 @@
 package com.church.attendancemanager.service;
 
-import com.twilio.Twilio;
-import com.twilio.rest.api.v2010.account.Message;
-import com.twilio.type.PhoneNumber;
 import org.springframework.stereotype.Service;
 
+import com.google.common.collect.ImmutableMap;
+import com.twilio.Twilio;
+import com.twilio.exception.ApiException;
+import com.twilio.rest.api.v2010.account.Message;
+import com.twilio.type.PhoneNumber;
+
+import lombok.extern.slf4j.Slf4j;
+
 @Service
+@Slf4j
 public class WhatsappService {
-    // Find your Account Sid and Token at twilio.com/user/account
-    public static final String ACCOUNT_SID = "AC7722369fd76faaae5eb65931fbd6aeb8";
-    public static final String AUTH_TOKEN = "49716c919c96ba119d0304690b16959a";
-    public static final PhoneNumber DAVID_NUM = new PhoneNumber("whatsapp:+85267418606");
-    public static final PhoneNumber INGRID_NUM = new PhoneNumber("whatsapp:+85265424130");
-    public static final PhoneNumber SUSANNA_NUM = new PhoneNumber("whatsapp:+852XXXXXXXX");
+	// Find your Account Sid and Token at twilio.com/user/account
+	private static final String ACCOUNT_SID = "AC7722369fd76faaae5eb65931fbd6aeb8";
+	private static final String AUTH_TOKEN = "49716c919c96ba119d0304690b16959a";
 
-    public void sendMessageTest() {
-        Twilio.init(ACCOUNT_SID, AUTH_TOKEN);
-        Message message = Message.creator(DAVID_NUM,
-                new PhoneNumber("whatsapp:+14155238886"),
-                "Message from your own shit app").create();
+	private static final ImmutableMap<String, PhoneNumber> namePhoneNumMap;
 
-        Message.creator(INGRID_NUM,
-                new PhoneNumber("whatsapp:+14155238886"),
-                "Hi From your boyfriend").create();
-        System.out.println(message.getSid());
-    }
+	static {
+		ImmutableMap.Builder<String, PhoneNumber> builder = ImmutableMap.builder();
+		builder.put("David", new PhoneNumber("whatsapp:+85267418606"))
+				.put("Ingrid", new PhoneNumber("whatsapp:+85265424130"))
+				.put("Susanna", new PhoneNumber("whatsapp:+852XXXXXXXX"));
+		namePhoneNumMap = builder.build();
+	}
 
-    public void sendMessageToAll(String body){
-        Twilio.init(ACCOUNT_SID, AUTH_TOKEN);
-        Message message = Message.creator(DAVID_NUM,
-                new PhoneNumber("whatsapp:+14155238886"),
-                body).create();
+	public void sendMessageTest() {
+		Twilio.init(ACCOUNT_SID, AUTH_TOKEN);
+		for (PhoneNumber num : namePhoneNumMap.values()) {
+			Message message = Message
+					.creator(num, new PhoneNumber("whatsapp:+14155238886"), "Message from your own shit app").create();
+			System.out.println(message.getSid());
+		}
+	}
 
-        Message.creator(INGRID_NUM,
-                new PhoneNumber("whatsapp:+14155238886"),
-                body).create();
-        System.out.println(message.getSid());
-    }
+	public void sendMessageToAll(String body) {
+		log.info("Sending message to all phone num");
+		log.info("Message body: " + body);
+		Twilio.init(ACCOUNT_SID, AUTH_TOKEN);
+		for (PhoneNumber num : namePhoneNumMap.values()) {
+			try {
+				Message message = Message.creator(num, new PhoneNumber("whatsapp:+14155238886"), body).create();
+				System.out.println(message.getSid());
+			} catch (ApiException e) {
+				log.warn("An exception occurs while sending message to PhoneNum: " + num + "with error message: "
+						+ e.getMessage());
+			}
+		}
+	}
 }
