@@ -15,7 +15,9 @@ public class SchedulerService {
 	@Nonnull
 	final private AttendanceService attendanceService;
 
-	@Scheduled(cron = "0 * * * * *")
+	private static final String HK_TIMEZONE = "GMT+8";
+
+	@Scheduled(cron = "0 0 14,16,18,22 * * SUN", zone = HK_TIMEZONE)
 	public void scheduleSendSummary() {
 		log.info("Schedule job run Send Summary started");
 		attendanceService.sendSummary();

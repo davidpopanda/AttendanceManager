@@ -2,6 +2,8 @@ package com.church.attendancemanager.service;
 
 import java.io.IOException;
 import java.security.GeneralSecurityException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 import javax.annotation.Nonnull;
 
@@ -18,12 +20,16 @@ public class AttendanceService {
 	final private GoogleSheetService googleSheetService;
 
 	@Nonnull
-	final private WhatsappService whatsappService;
+	final private TwilioWhatsappService whatsappService;
+
+	private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/M/yyyy");
 
 	public void sendSummary() {
 		log.info("Sending Summary");
 		try {
-			String message = googleSheetService.getSummary();
+			LocalDate currentDate = LocalDate.now();
+			log.info("Current date time: {}", formatter.format(currentDate));
+			String message = googleSheetService.getWeeklySummary(currentDate);
 			whatsappService.sendMessageToAll(message);
 		} catch (IOException | GeneralSecurityException e) {
 			e.printStackTrace();

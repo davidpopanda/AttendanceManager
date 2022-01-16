@@ -5,6 +5,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.security.GeneralSecurityException;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 
@@ -29,6 +32,8 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @Slf4j
 public class GoogleSheetService {
+	private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("M/d/yyyy");
+
 	private static final String APPLICATION_NAME = "Google Sheets API Java Quickstart";
 	private static final JsonFactory JSON_FACTORY = JacksonFactory.getDefaultInstance();
 	private static final String TOKENS_DIRECTORY_PATH = "tokens";
@@ -88,16 +93,25 @@ public class GoogleSheetService {
 		}
 	}
 
-	public String getSummary() throws IOException, GeneralSecurityException {
+	public String getWeeklySummary(final LocalDate currentDate) throws IOException, GeneralSecurityException {
 		log.info("Getting summary from google sheet record");
 		final NetHttpTransport HTTP_TRANSPORT = GoogleNetHttpTransport.newTrustedTransport();
 		final String spreadsheetId = "1nsH5c4iYdWZf6g4lbmYrmLlbskevnnwzvL_PSAH0N6o";
-		final String range = "Summary!Q3";
+		final String range = "Summary!A3:Q54";
 		Sheets service = new Sheets.Builder(HTTP_TRANSPORT, JSON_FACTORY, getCredentials(HTTP_TRANSPORT))
 				.setApplicationName(APPLICATION_NAME)
 				.build();
 		ValueRange response = service.spreadsheets().values().get(spreadsheetId, range).execute();
-		List<List<Object>> values = response.getValues();
-		return values.toString();
+		List<List<Object>> sheet = response.getValues();
+		for (List<Object> row : sheet) {
+			LocalDate rowDate = LocalDate.parse(String.valueOf(row.get(0)), formatter);
+			Period diff = Period.between(rowDate, currentDate);
+			if (diff.getDays() < 7) {
+				log.info("Matched past week Sunday, Date: {}", row.get(0));
+				return "Weekly Summary\n" + row.get(16).toString();
+			}
+		}
+		log.error("No weekly report matched by date, current date: {}", currentDate);
+		return null;
 	}
 }

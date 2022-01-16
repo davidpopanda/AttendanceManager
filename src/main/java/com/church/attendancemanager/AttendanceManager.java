@@ -6,6 +6,7 @@ import java.util.List;
 
 import javax.annotation.Nonnull;
 
+import com.church.attendancemanager.service.AttendanceService;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -22,7 +23,7 @@ import com.church.attendancemanager.repository.AttendanceRepository;
 import com.church.attendancemanager.repository.ClassGroupRepository;
 import com.church.attendancemanager.repository.PersonRepository;
 import com.church.attendancemanager.service.GoogleSheetService;
-import com.church.attendancemanager.service.WhatsappService;
+import com.church.attendancemanager.service.TwilioWhatsappService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,12 +48,20 @@ public class AttendanceManager {
 	final private GoogleSheetService googleSheetService;
 
 	@Nonnull
-	final private WhatsappService whatsappService;
+	final private TwilioWhatsappService whatsappService;
+
+	@Nonnull
+	final private AttendanceService attendanceService;
 
 	@EventListener(ApplicationReadyEvent.class)
 	public void main() {
 		// dbTest();
 		// whatsappService.sendMessageTest();
+		scheduleJobTest();
+	}
+
+	private void scheduleJobTest(){
+		attendanceService.sendSummary();
 	}
 
 	private void dbTest() {
