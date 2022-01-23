@@ -7,19 +7,15 @@ import java.io.InputStreamReader;
 import java.security.GeneralSecurityException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import com.church.attendancemanager.model.manager.entity.Grade;
-import com.google.common.collect.ImmutableList;
-import org.hibernate.annotations.Immutable;
 import org.springframework.stereotype.Service;
 
 import com.church.attendancemanager.model.googlesheetsummary.AbstractSummaryParser;
 import com.church.attendancemanager.model.googlesheetsummary.SummaryParserFactory;
-import com.church.attendancemanager.model.googlesheetsummary.SummarySettings;
 import com.church.attendancemanager.model.googlesheetsummary.SummaryType;
+import com.church.attendancemanager.model.manager.entity.Grade;
 import com.google.api.client.auth.oauth2.Credential;
 import com.google.api.client.extensions.java6.auth.oauth2.AuthorizationCodeInstalledApp;
 import com.google.api.client.extensions.jetty.auth.oauth2.LocalServerReceiver;
@@ -33,6 +29,7 @@ import com.google.api.client.util.store.FileDataStoreFactory;
 import com.google.api.services.sheets.v4.Sheets;
 import com.google.api.services.sheets.v4.SheetsScopes;
 import com.google.api.services.sheets.v4.model.ValueRange;
+import com.google.common.collect.ImmutableList;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -44,13 +41,12 @@ public class GoogleSheetService {
 	private static final String APPLICATION_NAME = "Church Morning Class Attendance Manager";
 	private static final JsonFactory JSON_FACTORY = JacksonFactory.getDefaultInstance();
 	private static final String TOKENS_DIRECTORY_PATH = "tokens";
-	private static final ImmutableList<Grade> grades = ImmutableList.builder();
-	static{
+	private static final ImmutableList<Grade> grades;
+	static {
 		ImmutableList.Builder<Grade> builder = ImmutableList.builder();
 		builder.add(Grade.TEEN).add(Grade.ADULT).add(Grade.ELDER);
 		grades = builder.build();
 	}
-
 
 	/**
 	 * Global instance of the scopes required by this quickstart. If modifying
@@ -124,34 +120,11 @@ public class GoogleSheetService {
 			log.error("Failed to setup connection to Google Sheet, error: {}", e.getMessage());
 			return "Failed to setup connection to Google Sheet.";
 		}
-		String adultSummaryMsg;
-		String otherSummaryMsg;
 
 		AbstractSummaryParser mainSummaryParser = SummaryParserFactory.getParser(SummaryType.MAIN, null, service,
 				formatter);
 
-		AbstractSummaryParser kidSummaryParser = SummaryParserFactory.getParser(SummaryType.GRADE, Grade.KID, service,
-				formatter);
-
 		String mainSummaryMsg = mainSummaryParser.getSummaryMessage(currentDate);
-
-		try {
-			adultSummaryMsg = getSummary(currentDate, SummarySettings.ADULT_SUMMARY_ID,
-					SummarySettings.ADULT_SUMMARY_RANGE, SummaryType.ADULT);
-		} catch (IOException e) {
-			e.printStackTrace();
-			log.error("Failed to get Adult Summary, error: {}", e.getMessage());
-			adultSummaryMsg = "Failed to get Adult Summary";
-		}
-
-		try {
-			otherSummaryMsg = getSummary(currentDate, SummarySettings.ADULT_SUMMARY_ID,
-					SummarySettings.ADULT_SUMMARY_RANGE, SummaryType.ADULT);
-		} catch (IOException e) {
-			e.printStackTrace();
-			log.error("Failed to get Adult Summary, error: {}", e.getMessage());
-			otherSummaryMsg = "Failed to get Adult Summary";
-		}
 
 		StringBuilder message = new StringBuilder();
 		if (mainSummaryMsg != null) {
@@ -159,14 +132,14 @@ public class GoogleSheetService {
 			message.append(mainSummaryMsg);
 		}
 
-		if (adultSummaryMsg != null) {
-			message.append("\n");
-			message.append(adultSummaryMsg);
-		}
-
-		if (otherSummaryMsg != null) {
-			message.append("\n");
-			message.append(otherSummaryMsg);
+		for (Grade grade : grades) {
+			String summaryMessage;
+			AbstractSummaryParser parser = SummaryParserFactory.getParser(SummaryType.GRADE, grade, service, formatter);
+			summaryMessage = parser.getSummaryMessage(currentDate);
+			if (summaryMessage != null) {
+				message.append("\n");
+				message.append(summaryMessage);
+			}
 		}
 
 		if (message.length() == 0) {
@@ -175,15 +148,5 @@ public class GoogleSheetService {
 
 		return message.toString();
 
-	}
-
-	private String parseMainSummaryRow(List<Object> row) {
-		log.info("Parsing Main Summary Row");
-		return "Weekly Summary\n" + row.get(16).toString();
-	}
-
-	private String parseAdultSummaryRow(List<Object> row) {
-		log.info("Parsing Adult Summary Row");
-		return "Weekly Summary\n" + row.get(16).toString();
 	}
 }
