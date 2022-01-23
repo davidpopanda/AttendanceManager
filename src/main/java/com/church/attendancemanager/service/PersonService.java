@@ -11,8 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import com.church.attendancemanager.helper.Mapper;
-import com.church.attendancemanager.model.dto.PersonDTO;
-import com.church.attendancemanager.model.entity.Person;
+import com.church.attendancemanager.model.manager.dto.PersonDTO;
+import com.church.attendancemanager.model.manager.entity.Person;
 import com.church.attendancemanager.repository.PersonRepository;
 
 import lombok.extern.slf4j.Slf4j;

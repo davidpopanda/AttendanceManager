@@ -1,6 +1,6 @@
-package com.church.attendancemanager.model.dto;
+package com.church.attendancemanager.model.manager.dto;
 
-import com.church.attendancemanager.model.entity.Sex;
+import com.church.attendancemanager.model.manager.entity.Sex;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

@@ -1,10 +1,10 @@
-package com.church.attendancemanager.model.dto;
+package com.church.attendancemanager.model.manager.dto;
 
 import java.util.Date;
 import java.util.List;
 
-import com.church.attendancemanager.model.entity.Grade;
-import com.church.attendancemanager.model.entity.Person;
+import com.church.attendancemanager.model.manager.entity.Grade;
+import com.church.attendancemanager.model.manager.entity.Person;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

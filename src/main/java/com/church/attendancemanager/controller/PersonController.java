@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.church.attendancemanager.model.dto.PersonDTO;
-import com.church.attendancemanager.model.entity.Person;
+import com.church.attendancemanager.model.manager.dto.PersonDTO;
+import com.church.attendancemanager.model.manager.entity.Person;
 import com.church.attendancemanager.service.PersonService;
 
 @RestController

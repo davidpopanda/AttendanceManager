@@ -19,8 +19,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.church.attendancemanager.model.dto.ClassGroupDTO;
-import com.church.attendancemanager.model.entity.ClassGroup;
+import com.church.attendancemanager.model.manager.dto.ClassGroupDTO;
+import com.church.attendancemanager.model.manager.entity.ClassGroup;
 import com.church.attendancemanager.service.ClassGroupService;
 
 @RestController

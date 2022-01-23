@@ -26,16 +26,10 @@ public class AttendanceService {
 
 	public void sendSummary() {
 		log.info("Sending Summary");
-		try {
-			LocalDate currentDate = LocalDate.now();
-			log.info("Current date time: {}", formatter.format(currentDate));
-			String message = googleSheetService.getWeeklySummary(currentDate);
-			whatsappService.sendMessageToAll(message);
-		} catch (IOException | GeneralSecurityException e) {
-			e.printStackTrace();
-			log.error("Error occurred, message: " + e.getMessage());
-			return;
-		}
+		LocalDate currentDate = LocalDate.now();
+		log.info("Current date time: {}", formatter.format(currentDate));
+		String weeklyMainSummaryMessage = googleSheetService.getWeeklySummaryMessage(currentDate);
+		whatsappService.sendMessageToAll(weeklyMainSummaryMessage);
 		log.info("Finished Sending Summary");
 	}
 

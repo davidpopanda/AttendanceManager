@@ -1,16 +1,17 @@
-package com.church.attendancemanager.model.entity;
+package com.church.attendancemanager.model.manager.entity;
 
 import java.util.Date;
+import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
+import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.persistence.UniqueConstraint;
 
@@ -26,21 +27,39 @@ import lombok.Setter;
 @NoArgsConstructor
 @Builder
 @Entity
-@Table(uniqueConstraints = { @UniqueConstraint(columnNames = { "date", "person_id" }) })
-public class Attendance {
+@Table(uniqueConstraints = { @UniqueConstraint(columnNames = { "class_group_id", "classDate" }) })
+public class AttendanceRecord {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
+
 	private Integer id;
 
 	@Column(nullable = false)
-	private Date date;
+	private Date fillDate;
+
+	@Column(nullable = false)
+	private Date classDate;
+
+	@Column(nullable = false)
+	private String applicant;
 
 	@JoinColumn(nullable = false)
 	@ManyToOne
-	private Person person;
+	private ClassGroup classGroup;
 
 	@Column(nullable = false)
-	@Enumerated(EnumType.STRING)
-	private Status status;
+	@OneToMany
+	private List<Attendance> attendance;
+
+	@Column(nullable = false)
+	private Integer newStudentNum;
+
+	@ManyToMany
+	private List<Person> newStudent;
+
+	private Integer subTeacherNum;
+
+	@ManyToMany
+	private List<Person> subTeacher;
 
 }

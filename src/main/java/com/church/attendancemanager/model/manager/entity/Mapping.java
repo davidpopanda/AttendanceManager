@@ -1,4 +1,4 @@
-package com.church.attendancemanager.model.entity;
+package com.church.attendancemanager.model.manager.entity;
 
 import com.google.common.collect.ImmutableMap;
 

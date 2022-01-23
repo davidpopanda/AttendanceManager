@@ -17,7 +17,6 @@ public class TwilioWhatsappService {
 	private static final String ACCOUNT_SID = "AC7722369fd76faaae5eb65931fbd6aeb8";
 	private static final String AUTH_TOKEN = "49716c919c96ba119d0304690b16959a";
 	private static final PhoneNumber SANDBOX_NUM = new PhoneNumber("whatsapp:+14155238886");
-	private static final PhoneNumber PAID_NUM = new PhoneNumber("whatsapp:+19205613793");
 
 	private static final ImmutableMap<String, PhoneNumber> namePhoneNumMap;
 	static {
@@ -42,7 +41,7 @@ public class TwilioWhatsappService {
 		Twilio.init(ACCOUNT_SID, AUTH_TOKEN);
 		for (PhoneNumber num : namePhoneNumMap.values()) {
 			try {
-				Message message = Message.creator(num, PAID_NUM, body).create();
+				Message message = Message.creator(num, SANDBOX_NUM, body).create();
 				System.out.println(message.getSid());
 			} catch (ApiException e) {
 				log.warn("An exception occurs while sending message to PhoneNum: " + num + "with error message: "

@@ -6,13 +6,20 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.security.GeneralSecurityException;
 import java.time.LocalDate;
-import java.time.Period;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import com.church.attendancemanager.model.manager.entity.Grade;
+import com.google.common.collect.ImmutableList;
+import org.hibernate.annotations.Immutable;
 import org.springframework.stereotype.Service;
 
+import com.church.attendancemanager.model.googlesheetsummary.AbstractSummaryParser;
+import com.church.attendancemanager.model.googlesheetsummary.SummaryParserFactory;
+import com.church.attendancemanager.model.googlesheetsummary.SummarySettings;
+import com.church.attendancemanager.model.googlesheetsummary.SummaryType;
 import com.google.api.client.auth.oauth2.Credential;
 import com.google.api.client.extensions.java6.auth.oauth2.AuthorizationCodeInstalledApp;
 import com.google.api.client.extensions.jetty.auth.oauth2.LocalServerReceiver;
@@ -34,9 +41,16 @@ import lombok.extern.slf4j.Slf4j;
 public class GoogleSheetService {
 	private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("M/d/yyyy");
 
-	private static final String APPLICATION_NAME = "Google Sheets API Java Quickstart";
+	private static final String APPLICATION_NAME = "Church Morning Class Attendance Manager";
 	private static final JsonFactory JSON_FACTORY = JacksonFactory.getDefaultInstance();
 	private static final String TOKENS_DIRECTORY_PATH = "tokens";
+	private static final ImmutableList<Grade> grades = ImmutableList.builder();
+	static{
+		ImmutableList.Builder<Grade> builder = ImmutableList.builder();
+		builder.add(Grade.TEEN).add(Grade.ADULT).add(Grade.ELDER);
+		grades = builder.build();
+	}
+
 
 	/**
 	 * Global instance of the scopes required by this quickstart. If modifying
@@ -44,6 +58,15 @@ public class GoogleSheetService {
 	 */
 	private static final List<String> SCOPES = Collections.singletonList(SheetsScopes.SPREADSHEETS_READONLY);
 	private static final String CREDENTIALS_FILE_PATH = "/credentials.json";
+
+	private static Sheets service;
+
+	private static void setUp() throws GeneralSecurityException, IOException {
+		final NetHttpTransport HTTP_TRANSPORT = GoogleNetHttpTransport.newTrustedTransport();
+		service = new Sheets.Builder(HTTP_TRANSPORT, JSON_FACTORY, getCredentials(HTTP_TRANSPORT))
+				.setApplicationName(APPLICATION_NAME)
+				.build();
+	}
 
 	/**
 	 * Creates an authorized Credential object.
@@ -93,25 +116,74 @@ public class GoogleSheetService {
 		}
 	}
 
-	public String getWeeklySummary(final LocalDate currentDate) throws IOException, GeneralSecurityException {
-		log.info("Getting summary from google sheet record");
-		final NetHttpTransport HTTP_TRANSPORT = GoogleNetHttpTransport.newTrustedTransport();
-		final String spreadsheetId = "1nsH5c4iYdWZf6g4lbmYrmLlbskevnnwzvL_PSAH0N6o";
-		final String range = "Summary!A3:Q54";
-		Sheets service = new Sheets.Builder(HTTP_TRANSPORT, JSON_FACTORY, getCredentials(HTTP_TRANSPORT))
-				.setApplicationName(APPLICATION_NAME)
-				.build();
-		ValueRange response = service.spreadsheets().values().get(spreadsheetId, range).execute();
-		List<List<Object>> sheet = response.getValues();
-		for (List<Object> row : sheet) {
-			LocalDate rowDate = LocalDate.parse(String.valueOf(row.get(0)), formatter);
-			Period diff = Period.between(rowDate, currentDate);
-			if (diff.getDays() < 7) {
-				log.info("Matched past week Sunday, Date: {}", row.get(0));
-				return "Weekly Summary\n" + row.get(16).toString();
-			}
+	public String getWeeklySummaryMessage(final LocalDate currentDate) {
+		try {
+			setUp();
+		} catch (GeneralSecurityException | IOException e) {
+			e.printStackTrace();
+			log.error("Failed to setup connection to Google Sheet, error: {}", e.getMessage());
+			return "Failed to setup connection to Google Sheet.";
 		}
-		log.error("No weekly report matched by date, current date: {}", currentDate);
-		return null;
+		String adultSummaryMsg;
+		String otherSummaryMsg;
+
+		AbstractSummaryParser mainSummaryParser = SummaryParserFactory.getParser(SummaryType.MAIN, null, service,
+				formatter);
+
+		AbstractSummaryParser kidSummaryParser = SummaryParserFactory.getParser(SummaryType.GRADE, Grade.KID, service,
+				formatter);
+
+		String mainSummaryMsg = mainSummaryParser.getSummaryMessage(currentDate);
+
+		try {
+			adultSummaryMsg = getSummary(currentDate, SummarySettings.ADULT_SUMMARY_ID,
+					SummarySettings.ADULT_SUMMARY_RANGE, SummaryType.ADULT);
+		} catch (IOException e) {
+			e.printStackTrace();
+			log.error("Failed to get Adult Summary, error: {}", e.getMessage());
+			adultSummaryMsg = "Failed to get Adult Summary";
+		}
+
+		try {
+			otherSummaryMsg = getSummary(currentDate, SummarySettings.ADULT_SUMMARY_ID,
+					SummarySettings.ADULT_SUMMARY_RANGE, SummaryType.ADULT);
+		} catch (IOException e) {
+			e.printStackTrace();
+			log.error("Failed to get Adult Summary, error: {}", e.getMessage());
+			otherSummaryMsg = "Failed to get Adult Summary";
+		}
+
+		StringBuilder message = new StringBuilder();
+		if (mainSummaryMsg != null) {
+			message.append("\n");
+			message.append(mainSummaryMsg);
+		}
+
+		if (adultSummaryMsg != null) {
+			message.append("\n");
+			message.append(adultSummaryMsg);
+		}
+
+		if (otherSummaryMsg != null) {
+			message.append("\n");
+			message.append(otherSummaryMsg);
+		}
+
+		if (message.length() == 0) {
+			message.append("No summary message can be generated.");
+		}
+
+		return message.toString();
+
+	}
+
+	private String parseMainSummaryRow(List<Object> row) {
+		log.info("Parsing Main Summary Row");
+		return "Weekly Summary\n" + row.get(16).toString();
+	}
+
+	private String parseAdultSummaryRow(List<Object> row) {
+		log.info("Parsing Adult Summary Row");
+		return "Weekly Summary\n" + row.get(16).toString();
 	}
 }

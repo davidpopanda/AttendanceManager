@@ -1,9 +1,9 @@
 package com.church.attendancemanager.helper;
 
-import com.church.attendancemanager.model.dto.ClassGroupDTO;
-import com.church.attendancemanager.model.dto.PersonDTO;
-import com.church.attendancemanager.model.entity.ClassGroup;
-import com.church.attendancemanager.model.entity.Person;
+import com.church.attendancemanager.model.manager.dto.ClassGroupDTO;
+import com.church.attendancemanager.model.manager.dto.PersonDTO;
+import com.church.attendancemanager.model.manager.entity.ClassGroup;
+import com.church.attendancemanager.model.manager.entity.Person;
 
 import lombok.AllArgsConstructor;
 
