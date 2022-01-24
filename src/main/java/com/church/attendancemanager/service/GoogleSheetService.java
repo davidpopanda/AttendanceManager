@@ -10,6 +10,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 
+import javax.annotation.Nonnull;
+
 import org.springframework.stereotype.Service;
 
 import com.church.attendancemanager.model.googlesheetsummary.AbstractSummaryParser;
@@ -31,10 +33,12 @@ import com.google.api.services.sheets.v4.SheetsScopes;
 import com.google.api.services.sheets.v4.model.ValueRange;
 import com.google.common.collect.ImmutableList;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class GoogleSheetService {
 	private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("M/d/yyyy");
 
@@ -44,7 +48,7 @@ public class GoogleSheetService {
 	private static final ImmutableList<Grade> grades;
 	static {
 		ImmutableList.Builder<Grade> builder = ImmutableList.builder();
-		builder.add(Grade.TEEN).add(Grade.ADULT).add(Grade.ELDER);
+		builder.add(Grade.KID).add(Grade.TEEN).add(Grade.ADULT).add(Grade.ELDER);
 		grades = builder.build();
 	}
 
@@ -56,6 +60,9 @@ public class GoogleSheetService {
 	private static final String CREDENTIALS_FILE_PATH = "/credentials.json";
 
 	private static Sheets service;
+
+	@Nonnull
+	private final SummaryParserFactory summaryParserFactory;
 
 	private static void setUp() throws GeneralSecurityException, IOException {
 		final NetHttpTransport HTTP_TRANSPORT = GoogleNetHttpTransport.newTrustedTransport();
@@ -121,7 +128,7 @@ public class GoogleSheetService {
 			return "Failed to setup connection to Google Sheet.";
 		}
 
-		AbstractSummaryParser mainSummaryParser = SummaryParserFactory.getParser(SummaryType.MAIN, null, service,
+		AbstractSummaryParser mainSummaryParser = summaryParserFactory.getParser(SummaryType.MAIN, null, service,
 				formatter);
 
 		String mainSummaryMsg = mainSummaryParser.getSummaryMessage(currentDate);
@@ -134,7 +141,7 @@ public class GoogleSheetService {
 
 		for (Grade grade : grades) {
 			String summaryMessage;
-			AbstractSummaryParser parser = SummaryParserFactory.getParser(SummaryType.GRADE, grade, service, formatter);
+			AbstractSummaryParser parser = summaryParserFactory.getParser(SummaryType.GRADE, grade, service, formatter);
 			summaryMessage = parser.getSummaryMessage(currentDate);
 			if (summaryMessage != null) {
 				message.append("\n");
