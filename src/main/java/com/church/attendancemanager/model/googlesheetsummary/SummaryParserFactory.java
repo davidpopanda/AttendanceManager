@@ -19,57 +19,23 @@ public class SummaryParserFactory {
 	private final MainSummaryParser mainSummaryParser;
 
 	@Nonnull
-	private final KidSummaryParser kidSummaryParser;
-
-	@Nonnull
-	private final TeenSummaryParser teenSummaryParser;
-
-	@Nonnull
-	private final AdultSummaryParser adultSummaryParser;
-
-	@Nonnull
-	private final ElderSummaryParser elderSummaryParser;
+	private final GradeSummaryParser gradeSummaryParser;
 
 	public AbstractSummaryParser getParser(final SummaryType type, final Grade grade, final Sheets service,
-			final DateTimeFormatter formatter) {
+			final DateTimeFormatter formatter, final int currentRowNum) {
 		switch (type) {
 		case MAIN:
 			mainSummaryParser.setFormatter(formatter);
 			mainSummaryParser.setService(service);
 			return mainSummaryParser;
 		case GRADE:
-			return getGradeParser(grade, service, formatter);
+			gradeSummaryParser.setGrade(grade);
+			gradeSummaryParser.setFormatter(formatter);
+			gradeSummaryParser.setService(service);
+			gradeSummaryParser.setCurrentRowNum(currentRowNum);
+			return gradeSummaryParser;
 		default:
 			throw new IllegalStateException("No Parser support for type: " + type);
-		}
-	}
-
-	private AbstractSummaryParser getGradeParser(final Grade grade, final Sheets service,
-			final DateTimeFormatter formatter) {
-		switch (grade) {
-		case KID:
-			kidSummaryParser.setGrade(grade);
-			kidSummaryParser.setFormatter(formatter);
-			kidSummaryParser.setService(service);
-			return kidSummaryParser;
-		case TEEN:
-			teenSummaryParser.setGrade(grade);
-			teenSummaryParser.setFormatter(formatter);
-			teenSummaryParser.setService(service);
-			return teenSummaryParser;
-		case ADULT:
-			adultSummaryParser.setGrade(grade);
-			adultSummaryParser.setFormatter(formatter);
-			adultSummaryParser.setService(service);
-			return adultSummaryParser;
-		case ELDER:
-			elderSummaryParser.setGrade(grade);
-			elderSummaryParser.setFormatter(formatter);
-			elderSummaryParser.setService(service);
-			return elderSummaryParser;
-		default:
-			throw new IllegalStateException("No Parser support for grade: " + grade);
-
 		}
 	}
 }

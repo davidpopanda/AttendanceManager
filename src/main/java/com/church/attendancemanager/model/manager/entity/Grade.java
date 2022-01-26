@@ -6,9 +6,11 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum Grade {
-	KID,
-	ADULT,
-	TEEN,
-	ELDER,
-	UNKNOWN
+	KID("兒童級"),
+	ADULT("成青級"),
+	TEEN("少年級"),
+	ELDER("耆英級"),
+	UNKNOWN("Unknown");
+
+	public final String name;
 }

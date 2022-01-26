@@ -8,17 +8,15 @@ import java.util.List;
 
 import javax.annotation.Nonnull;
 
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
-import lombok.NonNull;
-import lombok.Setter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.google.api.services.sheets.v4.Sheets;
 import com.google.api.services.sheets.v4.model.ValueRange;
 
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 @RequiredArgsConstructor
@@ -42,7 +40,7 @@ public class MainSummaryParser extends AbstractSummaryParser {
 
 	@Override
 	public String getSummaryMessage(final LocalDate currentDate) {
-		log.info("Getting weekly main summary");
+		log.info("Getting weekly Main summary");
 		ValueRange response;
 		try {
 			response = service.spreadsheets().values().get(summaryId, summaryRange).execute();
@@ -54,20 +52,22 @@ public class MainSummaryParser extends AbstractSummaryParser {
 		List<List<Object>> sheet = response.getValues();
 		String message = null;
 
-		for (List<Object> row : sheet) {
-			LocalDate rowDate = LocalDate.parse(String.valueOf(row.get(0)), formatter);
-			Period diff = Period.between(rowDate, currentDate);
-			if (diff.getDays() < 7) {
-				log.info("Matched past week Sunday, Date: {}", row.get(0));
-				return "Weekly Summary\n" + row.get(16).toString();
+		try {
+			for (List<Object> row : sheet) {
+				LocalDate rowDate = LocalDate.parse(String.valueOf(row.get(0)), formatter);
+				Period diff = Period.between(rowDate, currentDate);
+				if (diff.getDays() < 7) {
+					log.info("Matched past week Sunday Summary, Date: {}", row.get(0));
+					message = "Weekly Summary\n" + row.get(16).toString();
+					log.info(message);
+					return message;
+				}
 			}
+		} catch (Exception e) {
+			log.error("Error occurs when parsing Weekly Main Summary.Error: {}", e.getMessage());
+			message = "Error occurs when parsing Weekly Main Summary";
 		}
 		log.error("No weekly report matched by date, current date: {}", currentDate);
 		return message;
-	}
-
-	@Override
-	public void checkIsFilled() {
-
 	}
 }

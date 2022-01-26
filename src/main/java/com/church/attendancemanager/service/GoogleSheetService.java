@@ -6,12 +6,14 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.security.GeneralSecurityException;
 import java.time.LocalDate;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 
 import javax.annotation.Nonnull;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.church.attendancemanager.model.googlesheetsummary.AbstractSummaryParser;
@@ -40,6 +42,10 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @RequiredArgsConstructor
 public class GoogleSheetService {
+
+	@Value("${first.sunday.date}")
+	private String firstSundayDateStr;
+
 	private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("M/d/yyyy");
 
 	private static final String APPLICATION_NAME = "Church Morning Class Attendance Manager";
@@ -129,19 +135,17 @@ public class GoogleSheetService {
 		}
 
 		AbstractSummaryParser mainSummaryParser = summaryParserFactory.getParser(SummaryType.MAIN, null, service,
-				formatter);
+				formatter,0);
 
 		String mainSummaryMsg = mainSummaryParser.getSummaryMessage(currentDate);
 
 		StringBuilder message = new StringBuilder();
-		if (mainSummaryMsg != null) {
-			message.append("\n");
-			message.append(mainSummaryMsg);
-		}
+
+		int currentRowNum = getRowOffsetByCurrentDate(currentDate);
 
 		for (Grade grade : grades) {
 			String summaryMessage;
-			AbstractSummaryParser parser = summaryParserFactory.getParser(SummaryType.GRADE, grade, service, formatter);
+			AbstractSummaryParser parser = summaryParserFactory.getParser(SummaryType.GRADE, grade, service, formatter, currentRowNum);
 			summaryMessage = parser.getSummaryMessage(currentDate);
 			if (summaryMessage != null) {
 				message.append("\n");
@@ -149,11 +153,20 @@ public class GoogleSheetService {
 			}
 		}
 
+		if (mainSummaryMsg != null) {
+			message.append("\n");
+			message.append(mainSummaryMsg);
+		}
+
 		if (message.length() == 0) {
 			message.append("No summary message can be generated.");
 		}
 
 		return message.toString();
-
+	}
+	private int getRowOffsetByCurrentDate(final LocalDate localDate) {
+		LocalDate firstSunday = LocalDate.parse(firstSundayDateStr, formatter);
+		Period diff = Period.between(firstSunday, localDate);
+		return diff.getDays() / 7;
 	}
 }

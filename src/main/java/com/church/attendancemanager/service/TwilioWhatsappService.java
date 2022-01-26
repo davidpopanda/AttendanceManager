@@ -1,5 +1,6 @@
 package com.church.attendancemanager.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.google.common.collect.ImmutableMap;
@@ -17,6 +18,9 @@ public class TwilioWhatsappService {
 	private static final String ACCOUNT_SID = "AC7722369fd76faaae5eb65931fbd6aeb8";
 	private static final String AUTH_TOKEN = "49716c919c96ba119d0304690b16959a";
 	private static final PhoneNumber SANDBOX_NUM = new PhoneNumber("whatsapp:+14155238886");
+
+	@Value("${enable.whatsapp.message}")
+	private boolean isSendWhatsappMessage;
 
 	private static final ImmutableMap<String, PhoneNumber> namePhoneNumMap;
 	static {
@@ -36,6 +40,10 @@ public class TwilioWhatsappService {
 	}
 
 	public void sendMessageToAll(String body) {
+		if (!isSendWhatsappMessage) {
+			log.info("Sending Whatsapp Message is disabled");
+			return;
+		}
 		log.info("Sending message to all phone num");
 		log.info("Message body: " + body);
 		Twilio.init(ACCOUNT_SID, AUTH_TOKEN);
