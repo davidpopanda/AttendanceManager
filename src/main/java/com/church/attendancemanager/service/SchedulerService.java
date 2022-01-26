@@ -12,12 +12,11 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Slf4j
 public class SchedulerService {
+	private static final String HK_TIMEZONE = "GMT+8";
 	@Nonnull
 	final private AttendanceService attendanceService;
 
-	private static final String HK_TIMEZONE = "GMT+8";
-
-	@Scheduled(cron = "0 0 14,16,18,22 * * SUN", zone = HK_TIMEZONE)
+	@Scheduled(cron = "${schedule.send.summary}", zone = HK_TIMEZONE)
 	public void scheduleSendSummary() {
 		log.info("Schedule job run Send Summary started");
 		attendanceService.sendSummary();

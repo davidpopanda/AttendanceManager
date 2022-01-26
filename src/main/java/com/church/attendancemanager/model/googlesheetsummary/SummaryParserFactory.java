@@ -30,7 +30,6 @@ public class SummaryParserFactory {
 			return mainSummaryParser;
 		case GRADE:
 			gradeSummaryParser.setGrade(grade);
-			gradeSummaryParser.setFormatter(formatter);
 			gradeSummaryParser.setService(service);
 			gradeSummaryParser.setCurrentRowNum(currentRowNum);
 			return gradeSummaryParser;

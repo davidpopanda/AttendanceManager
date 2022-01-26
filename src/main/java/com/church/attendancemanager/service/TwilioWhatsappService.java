@@ -18,11 +18,8 @@ public class TwilioWhatsappService {
 	private static final String ACCOUNT_SID = "AC7722369fd76faaae5eb65931fbd6aeb8";
 	private static final String AUTH_TOKEN = "49716c919c96ba119d0304690b16959a";
 	private static final PhoneNumber SANDBOX_NUM = new PhoneNumber("whatsapp:+14155238886");
-
-	@Value("${enable.whatsapp.message}")
-	private boolean isSendWhatsappMessage;
-
 	private static final ImmutableMap<String, PhoneNumber> namePhoneNumMap;
+
 	static {
 		ImmutableMap.Builder<String, PhoneNumber> builder = ImmutableMap.builder();
 		builder.put("David", new PhoneNumber("whatsapp:+85267418606"))
@@ -30,6 +27,9 @@ public class TwilioWhatsappService {
 				.put("Susanna", new PhoneNumber("whatsapp:+852XXXXXXXX"));
 		namePhoneNumMap = builder.build();
 	}
+
+	@Value("${enable.whatsapp.message}")
+	private boolean isSendWhatsappMessage;
 
 	public void sendMessageTest() {
 		Twilio.init(ACCOUNT_SID, AUTH_TOKEN);

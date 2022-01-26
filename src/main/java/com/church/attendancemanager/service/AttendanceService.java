@@ -1,7 +1,5 @@
 package com.church.attendancemanager.service;
 
-import java.io.IOException;
-import java.security.GeneralSecurityException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
@@ -16,13 +14,11 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Slf4j
 public class AttendanceService {
+	private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/M/yyyy");
 	@Nonnull
 	final private GoogleSheetService googleSheetService;
-
 	@Nonnull
 	final private TwilioWhatsappService whatsappService;
-
-	private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/M/yyyy");
 
 	public void sendSummary() {
 		log.info("Sending Summary");

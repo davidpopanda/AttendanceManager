@@ -43,32 +43,29 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class GoogleSheetService {
 
-	@Value("${first.sunday.date}")
-	private String firstSundayDateStr;
-
 	private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("M/d/yyyy");
-
 	private static final String APPLICATION_NAME = "Church Morning Class Attendance Manager";
 	private static final JsonFactory JSON_FACTORY = JacksonFactory.getDefaultInstance();
 	private static final String TOKENS_DIRECTORY_PATH = "tokens";
 	private static final ImmutableList<Grade> grades;
-	static {
-		ImmutableList.Builder<Grade> builder = ImmutableList.builder();
-		builder.add(Grade.KID).add(Grade.TEEN).add(Grade.ADULT).add(Grade.ELDER);
-		grades = builder.build();
-	}
-
 	/**
 	 * Global instance of the scopes required by this quickstart. If modifying
 	 * these scopes, delete your previously saved tokens/ folder.
 	 */
 	private static final List<String> SCOPES = Collections.singletonList(SheetsScopes.SPREADSHEETS_READONLY);
 	private static final String CREDENTIALS_FILE_PATH = "/credentials.json";
-
 	private static Sheets service;
+
+	static {
+		ImmutableList.Builder<Grade> builder = ImmutableList.builder();
+		builder.add(Grade.KID).add(Grade.TEEN).add(Grade.ADULT).add(Grade.ELDER);
+		grades = builder.build();
+	}
 
 	@Nonnull
 	private final SummaryParserFactory summaryParserFactory;
+	@Value("${first.sunday.date}")
+	private String firstSundayDateStr;
 
 	private static void setUp() throws GeneralSecurityException, IOException {
 		final NetHttpTransport HTTP_TRANSPORT = GoogleNetHttpTransport.newTrustedTransport();
@@ -135,7 +132,7 @@ public class GoogleSheetService {
 		}
 
 		AbstractSummaryParser mainSummaryParser = summaryParserFactory.getParser(SummaryType.MAIN, null, service,
-				formatter,0);
+				formatter, 0);
 
 		String mainSummaryMsg = mainSummaryParser.getSummaryMessage(currentDate);
 
@@ -145,7 +142,8 @@ public class GoogleSheetService {
 
 		for (Grade grade : grades) {
 			String summaryMessage;
-			AbstractSummaryParser parser = summaryParserFactory.getParser(SummaryType.GRADE, grade, service, formatter, currentRowNum);
+			AbstractSummaryParser parser = summaryParserFactory.getParser(SummaryType.GRADE, grade, service, formatter,
+					currentRowNum);
 			summaryMessage = parser.getSummaryMessage(currentDate);
 			if (summaryMessage != null) {
 				message.append("\n");
@@ -164,6 +162,7 @@ public class GoogleSheetService {
 
 		return message.toString();
 	}
+
 	private int getRowOffsetByCurrentDate(final LocalDate localDate) {
 		LocalDate firstSunday = LocalDate.parse(firstSundayDateStr, formatter);
 		Period diff = Period.between(firstSunday, localDate);

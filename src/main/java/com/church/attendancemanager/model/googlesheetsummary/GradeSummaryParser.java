@@ -2,7 +2,6 @@ package com.church.attendancemanager.model.googlesheetsummary;
 
 import java.io.IOException;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,7 +14,6 @@ import org.springframework.util.StringUtils;
 
 import com.church.attendancemanager.model.manager.entity.Grade;
 import com.google.api.services.sheets.v4.Sheets;
-import com.google.api.services.sheets.v4.model.BatchGetValuesResponse;
 import com.google.api.services.sheets.v4.model.ValueRange;
 
 import lombok.NoArgsConstructor;
@@ -29,49 +27,34 @@ import lombok.extern.slf4j.Slf4j;
 @Component
 @Setter
 public class GradeSummaryParser extends AbstractSummaryParser {
+	private static final int CLASS_NAME_ROW_ID = 0;
 	@Nonnull
 	private Grade grade;
-
 	@Nonnull
 	private Sheets service;
-
 	@Value("${summary.date.range}")
 	private String summaryDateRange;
-
 	@Value("${kid.summary.id}")
 	private String kidSummaryId;
-
 	@Value("${kid.summary.range}")
 	private String kidSummaryRange;
-
 	@Value("${teen.summary.id}")
 	private String teenSummaryId;
-
 	@Value("${teen.summary.range}")
 	private String teenSummaryRange;
-
 	@Value("${adult.summary.id}")
 	private String adultSummaryId;
-
 	@Value("${adult.summary.range}")
 	private String adultSummaryRange;
-
 	@Value("${elder.summary.id}")
 	private String elderSummaryId;
-
 	@Value("${elder.summary.range}")
 	private String elderSummaryRange;
-
 	@Value("${first.row.offset}")
 	private int firstRowOffset;
-
 	private String summaryId;
-
 	private String summaryRange;
-
 	private int currentRowNum;
-
-	private static final int CLASS_NAME_ROW_ID = 0;
 
 	private void setup() {
 		currentRowNum += firstRowOffset;
@@ -101,21 +84,15 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 	public String getSummaryMessage(final LocalDate currentDate) {
 		log.info("Getting Summary for Grade: {}", grade.name);
 		setup();
-		BatchGetValuesResponse response;
+		ValueRange request;
 		try {
-			Sheets.Spreadsheets.Values.BatchGet request = service.spreadsheets().values().batchGet(summaryId);
-			List<String> contentRange = new ArrayList<>();
-			contentRange.add(summaryDateRange);
-			contentRange.add(summaryRange);
-			request.setRanges(contentRange);
-			response = request.execute();
+			request = service.spreadsheets().values().get(summaryId, summaryRange).execute();
 		} catch (IOException e) {
 			e.printStackTrace();
 			log.error("Failed to get Summary for Grade: {}, error: {}", grade.name, e.getMessage());
 			return "Failed to get Summary for Grade: " + grade.name;
 		}
-		List<ValueRange> valueRanges = response.getValueRanges();
-		List<List<Object>> sheet = valueRanges.get(1).getValues();
+		List<List<Object>> sheet = request.getValues();
 		String message;
 		LinkedHashMap<String, Boolean> classNewStudentMap;
 		try {
