@@ -6,8 +6,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.security.GeneralSecurityException;
 import java.time.LocalDate;
-import java.time.Period;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.List;
 
@@ -64,6 +64,7 @@ public class GoogleSheetService {
 
 	@Nonnull
 	private final SummaryParserFactory summaryParserFactory;
+
 	@Value("${first.sunday.date}")
 	private String firstSundayDateStr;
 
@@ -115,7 +116,7 @@ public class GoogleSheetService {
 			System.out.println("No data found.");
 		} else {
 			System.out.println("Name, Major");
-			for (List row : values) {
+			for (List<Object> row : values) {
 				// Print columns A and E, which correspond to indices 0 and 4.
 				System.out.printf("%s, %s\n", row.get(0), row.get(4));
 			}
@@ -163,9 +164,10 @@ public class GoogleSheetService {
 		return message.toString();
 	}
 
+
 	private int getRowOffsetByCurrentDate(final LocalDate localDate) {
 		LocalDate firstSunday = LocalDate.parse(firstSundayDateStr, formatter);
-		Period diff = Period.between(firstSunday, localDate);
-		return diff.getDays() / 7;
+		var diff = firstSunday.until(localDate, ChronoUnit.DAYS);
+		return (int) (diff/7);
 	}
 }

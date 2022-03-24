@@ -24,20 +24,13 @@ public class TwilioWhatsappService {
 		ImmutableMap.Builder<String, PhoneNumber> builder = ImmutableMap.builder();
 		builder.put("David", new PhoneNumber("whatsapp:+85267418606"))
 				.put("Ingrid", new PhoneNumber("whatsapp:+85265424130"))
-				.put("Susanna", new PhoneNumber("whatsapp:+852XXXXXXXX"));
+				.put("Susanna", new PhoneNumber("whatsapp:+85261021122"))
+				.put("Rebekah", new PhoneNumber("whatsapp:+85298303578"));
 		namePhoneNumMap = builder.build();
 	}
 
 	@Value("${enable.whatsapp.message}")
 	private boolean isSendWhatsappMessage;
-
-	public void sendMessageTest() {
-		Twilio.init(ACCOUNT_SID, AUTH_TOKEN);
-		for (PhoneNumber num : namePhoneNumMap.values()) {
-			Message message = Message.creator(num, SANDBOX_NUM, "Message from your own shit app").create();
-			System.out.println(message.getSid());
-		}
-	}
 
 	public void sendMessageToAll(String body) {
 		if (!isSendWhatsappMessage) {

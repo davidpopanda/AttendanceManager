@@ -201,7 +201,7 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 		}
 		// The class after class index has not filled, backfill the map.
 		if (classIndex != classNames.size()) {
-			for (int i = classIndex; i >= classNames.size() - 1; i += 1) {
+			for (int i = classIndex; i < classNames.size(); i += 1) {
 				classNewStudentMap.put(classNames.get(i), null);
 			}
 		}

@@ -56,7 +56,8 @@ public class MainSummaryParser extends AbstractSummaryParser {
 			for (List<Object> row : sheet) {
 				LocalDate rowDate = LocalDate.parse(String.valueOf(row.get(0)), formatter);
 				Period diff = Period.between(rowDate, currentDate);
-				if (diff.getDays() < 7) {
+
+				if (diff.getMonths() == 0 && diff.getDays() < 7) {
 					log.info("Matched past week Sunday Summary, Date: {}", row.get(0));
 					message = "Weekly Summary\n" + row.get(16).toString();
 					log.info(message);
