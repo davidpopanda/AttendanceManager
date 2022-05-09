@@ -1,5 +1,7 @@
 package com.church.attendancemanager.service;
 
+import java.time.LocalDate;
+
 import javax.annotation.Nonnull;
 
 import org.springframework.scheduling.annotation.Scheduled;
@@ -18,8 +20,16 @@ public class SchedulerService {
 
 	@Scheduled(cron = "${schedule.send.summary}", zone = HK_TIMEZONE)
 	public void scheduleSendSummary() {
-		log.info("Schedule job run Send Summary started");
-		attendanceService.sendSummary();
-		log.info("Schedule job run Send Summary finished");
+		log.info("Schedule job run SendSummary started");
+		attendanceService.sendSummary(false, LocalDate.now());
+		log.info("Schedule job run SendSummary finished");
 	}
+
+	@Scheduled(cron = "${reset.weekly.summary.status}", zone = HK_TIMEZONE)
+	public void resetWeeklySummaryIsCompletedStatus() {
+		log.info("Resetting Weekly Summary IsCompleted Status to false");
+		attendanceService.resetIsCompletedStatus();
+		log.info("Reset Weekly Summary isCompleted status done.");
+	}
+
 }

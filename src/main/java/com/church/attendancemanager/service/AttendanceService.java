@@ -22,25 +22,44 @@ public class AttendanceService {
 	@Nonnull
 	final private TwilioWhatsappService whatsappService;
 
-	public static Boolean isWeeklySummaryCompleted = false;
+	private static Boolean isWeeklySummaryCompleted = false;
 
 	@Value("${force.send.summary:false}")
 	private boolean isForceSendSummary;
 
-	public void sendSummary() {
-		if (isWeeklySummaryCompleted || isForceSendSummary) {
-			log.info("Weekly Summary is completed, no summary will be sent again.");
-			return;
-		}
-		log.info("Generating Summary");
-		final LocalDate currentDate = LocalDate.now();
-		log.info("Current date time: {}", formatter.format(currentDate));
-		final Pair<String, Boolean> weeklyMainSummaryMessageIsDone = googleSheetService
-				.getWeeklySummaryMessage(currentDate);
-		isWeeklySummaryCompleted = weeklyMainSummaryMessageIsDone.getSecond();
+	public String sendSummary(boolean isForce, LocalDate date) {
+		final Pair<String, Boolean> weeklyMainSummaryMessageIsDone = getSummary(date);
 		log.info("Sending Summary");
+		boolean isForceSend = isForceSendSummary || isForce;
+		if (isWeeklySummaryCompleted && !isForceSend) {
+			log.info("Weekly Summary is completed, no summary will be sent again.");
+			return weeklyMainSummaryMessageIsDone.getFirst();
+		}
 		whatsappService.sendMessageToAll(weeklyMainSummaryMessageIsDone.getFirst());
+		isWeeklySummaryCompleted = weeklyMainSummaryMessageIsDone.getSecond();
+
 		log.info("Finished Sending Summary");
+		return weeklyMainSummaryMessageIsDone.getFirst();
 	}
 
+	private Pair<String, Boolean> getSummary(LocalDate requestedDate) {
+		log.info("Generating Summary");
+		// Use current dat as default
+		if (requestedDate == null) {
+			requestedDate = LocalDate.now();
+		}
+		log.info("Current date time: {}", formatter.format(requestedDate));
+		return googleSheetService.getWeeklySummaryMessage(requestedDate);
+	}
+
+	public String getSummaryMessage(LocalDate requestedDate) {
+		Pair<String, Boolean> response = getSummary(requestedDate);
+		return response.getFirst();
+	}
+
+	public Boolean resetIsCompletedStatus() {
+		log.info("Resetting isWeeklySummaryCompleted to false");
+		isWeeklySummaryCompleted = false;
+		return isWeeklySummaryCompleted;
+	}
 }

@@ -57,11 +57,11 @@ public class AttendanceManager {
 	public void main() {
 		// dbTest();
 		// whatsappService.sendMessageTest();
-		scheduleJobTest();
+		// scheduleJobTest();
 	}
 
 	private void scheduleJobTest() {
-		attendanceService.sendSummary();
+		attendanceService.sendSummary(false, null);
 	}
 
 	private void dbTest() {
