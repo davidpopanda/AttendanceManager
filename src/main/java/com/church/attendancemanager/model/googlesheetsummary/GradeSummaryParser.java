@@ -9,6 +9,7 @@ import java.util.List;
 import javax.annotation.Nonnull;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -81,7 +82,7 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 	}
 
 	@Override
-	public String getSummaryMessage(final LocalDate currentDate) {
+	public Pair<String, Boolean> getSummaryMessage(final LocalDate currentDate) {
 		log.info("Getting Summary for Grade: {}", grade.name);
 		setup();
 		ValueRange request;
@@ -90,23 +91,24 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 		} catch (IOException e) {
 			e.printStackTrace();
 			log.error("Failed to get Summary for Grade: {}, error: {}", grade.name, e.getMessage());
-			return "Failed to get Summary for Grade: " + grade.name;
+			return Pair.of("Failed to get Summary for Grade: " + grade.name, false);
 		}
 		List<List<Object>> sheet = request.getValues();
-		String message;
+
 		LinkedHashMap<String, Boolean> classNewStudentMap;
 		try {
 			classNewStudentMap = parseSummarySheet(sheet);
 		} catch (Exception e) {
 			log.error("Error occurs when parsing Weekly Summary for grade: {}, error: {}", grade.name, e.getMessage());
-			return "Error occurs when parsing Weekly Summary for grade: " + grade.name + ".";
+			return Pair.of("Error occurs when parsing Weekly Summary for grade: " + grade.name + ".", false);
 		}
-		message = buildSummaryMessage(classNewStudentMap);
+		Pair<String, Boolean> messageIsDonePair = buildSummaryMessage(classNewStudentMap);
+		String message = messageIsDonePair.getFirst();
 		log.info(message);
-		return message;
+		return messageIsDonePair;
 	}
 
-	private String buildSummaryMessage(LinkedHashMap<String, Boolean> classNewStudentMap) {
+	private Pair<String, Boolean> buildSummaryMessage(LinkedHashMap<String, Boolean> classNewStudentMap) {
 		StringBuilder message = new StringBuilder();
 		ArrayList<String> newStudentClass = new ArrayList<>();
 		ArrayList<String> notFilledClass = new ArrayList<>();
@@ -139,7 +141,7 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 			}
 		}
 		message.append("\n-------------");
-		return message.toString();
+		return Pair.of(message.toString(), notFilledClass.isEmpty());
 	}
 
 	private LinkedHashMap<String, Boolean> parseSummarySheet(List<List<Object>> sheet) {

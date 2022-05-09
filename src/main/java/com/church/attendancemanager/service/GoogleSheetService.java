@@ -14,6 +14,7 @@ import java.util.List;
 import javax.annotation.Nonnull;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 
 import com.church.attendancemanager.model.googlesheetsummary.AbstractSummaryParser;
@@ -97,6 +98,7 @@ public class GoogleSheetService {
 				clientSecrets, SCOPES)
 						.setDataStoreFactory(new FileDataStoreFactory(new java.io.File(TOKENS_DIRECTORY_PATH)))
 						.setAccessType("offline")
+						.setApprovalPrompt("force")
 						.build();
 		LocalServerReceiver receiver = new LocalServerReceiver.Builder().setPort(8888).build();
 		return new AuthorizationCodeInstalledApp(flow, receiver).authorize("user");
@@ -123,29 +125,38 @@ public class GoogleSheetService {
 		}
 	}
 
-	public String getWeeklySummaryMessage(final LocalDate currentDate) {
+	public Pair<String, Boolean> getWeeklySummaryMessage(final LocalDate currentDate) {
 		try {
 			setUp();
 		} catch (GeneralSecurityException | IOException e) {
 			e.printStackTrace();
 			log.error("Failed to setup connection to Google Sheet, error: {}", e.getMessage());
-			return "Failed to setup connection to Google Sheet.";
+			return Pair.of("Failed to setup connection to Google Sheet.", false);
 		}
-
+		boolean isComplete = false;
 		AbstractSummaryParser mainSummaryParser = summaryParserFactory.getParser(SummaryType.MAIN, null, service,
 				formatter, 0);
 
-		String mainSummaryMsg = mainSummaryParser.getSummaryMessage(currentDate);
+		Pair<String, Boolean> mainSummaryMessageIsDonePair = mainSummaryParser.getSummaryMessage(currentDate);
+		String mainSummaryMsg = null;
+		if (mainSummaryMessageIsDonePair != null) {
+			mainSummaryMsg = mainSummaryMessageIsDonePair.getFirst();
+			isComplete = mainSummaryMessageIsDonePair.getSecond();
+		}
 
 		StringBuilder message = new StringBuilder();
 
 		int currentRowNum = getRowOffsetByCurrentDate(currentDate);
 
 		for (Grade grade : grades) {
-			String summaryMessage;
 			AbstractSummaryParser parser = summaryParserFactory.getParser(SummaryType.GRADE, grade, service, formatter,
 					currentRowNum);
-			summaryMessage = parser.getSummaryMessage(currentDate);
+			Pair<String, Boolean> summaryMessageIsDonePair = parser.getSummaryMessage(currentDate);
+			String summaryMessage = null;
+			if (summaryMessageIsDonePair != null) {
+				summaryMessage = summaryMessageIsDonePair.getFirst();
+				isComplete |= summaryMessageIsDonePair.getSecond();
+			}
 			if (summaryMessage != null) {
 				message.append("\n");
 				message.append(summaryMessage);
@@ -161,13 +172,12 @@ public class GoogleSheetService {
 			message.append("No summary message can be generated.");
 		}
 
-		return message.toString();
+		return Pair.of(message.toString(), isComplete);
 	}
-
 
 	private int getRowOffsetByCurrentDate(final LocalDate localDate) {
 		LocalDate firstSunday = LocalDate.parse(firstSundayDateStr, formatter);
 		var diff = firstSunday.until(localDate, ChronoUnit.DAYS);
-		return (int) (diff/7);
+		return (int) (diff / 7);
 	}
 }

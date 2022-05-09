@@ -5,6 +5,8 @@ import java.time.format.DateTimeFormatter;
 
 import javax.annotation.Nonnull;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
@@ -20,12 +22,24 @@ public class AttendanceService {
 	@Nonnull
 	final private TwilioWhatsappService whatsappService;
 
+	public static Boolean isWeeklySummaryCompleted = false;
+
+	@Value("${force.send.summary:false}")
+	private boolean isForceSendSummary;
+
 	public void sendSummary() {
-		log.info("Sending Summary");
-		LocalDate currentDate = LocalDate.now();
+		if (isWeeklySummaryCompleted || isForceSendSummary) {
+			log.info("Weekly Summary is completed, no summary will be sent again.");
+			return;
+		}
+		log.info("Generating Summary");
+		final LocalDate currentDate = LocalDate.now();
 		log.info("Current date time: {}", formatter.format(currentDate));
-		String weeklyMainSummaryMessage = googleSheetService.getWeeklySummaryMessage(currentDate);
-		whatsappService.sendMessageToAll(weeklyMainSummaryMessage);
+		final Pair<String, Boolean> weeklyMainSummaryMessageIsDone = googleSheetService
+				.getWeeklySummaryMessage(currentDate);
+		isWeeklySummaryCompleted = weeklyMainSummaryMessageIsDone.getSecond();
+		log.info("Sending Summary");
+		whatsappService.sendMessageToAll(weeklyMainSummaryMessageIsDone.getFirst());
 		log.info("Finished Sending Summary");
 	}
 

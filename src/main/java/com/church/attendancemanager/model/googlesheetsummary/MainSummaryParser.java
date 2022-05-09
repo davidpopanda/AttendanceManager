@@ -9,6 +9,7 @@ import java.util.List;
 import javax.annotation.Nonnull;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 
 import com.google.api.services.sheets.v4.Sheets;
@@ -39,7 +40,7 @@ public class MainSummaryParser extends AbstractSummaryParser {
 	private String summaryRange;
 
 	@Override
-	public String getSummaryMessage(final LocalDate currentDate) {
+	public Pair<String, Boolean> getSummaryMessage(final LocalDate currentDate) {
 		log.info("Getting weekly Main summary");
 		ValueRange response;
 		try {
@@ -47,11 +48,10 @@ public class MainSummaryParser extends AbstractSummaryParser {
 		} catch (IOException e) {
 			e.printStackTrace();
 			log.error("Failed to get Main Summary, error: {}", e.getMessage());
-			return "Failed to get Main Summary";
+			return Pair.of("Failed to get Main Summary", false);
 		}
 		List<List<Object>> sheet = response.getValues();
 		String message = null;
-
 		try {
 			for (List<Object> row : sheet) {
 				LocalDate rowDate = LocalDate.parse(String.valueOf(row.get(0)), formatter);
@@ -61,7 +61,7 @@ public class MainSummaryParser extends AbstractSummaryParser {
 					log.info("Matched past week Sunday Summary, Date: {}", row.get(0));
 					message = "Weekly Summary\n" + row.get(16).toString();
 					log.info(message);
-					return message;
+					return Pair.of(message, true);
 				}
 			}
 		} catch (Exception e) {
@@ -69,6 +69,9 @@ public class MainSummaryParser extends AbstractSummaryParser {
 			message = "Error occurs when parsing Weekly Main Summary";
 		}
 		log.error("No weekly report matched by date, current date: {}", currentDate);
-		return message;
+		if (message == null) {
+			message = "Error occurs when parsing Weekly Main Summary for date: " + currentDate;
+		}
+		return Pair.of(message, false);
 	}
 }
