@@ -57,6 +57,10 @@ public class AttendanceService {
 		return response.getFirst();
 	}
 
+	public Boolean getIsWeeklySummaryCompleted(){
+		return isWeeklySummaryCompleted;
+	}
+
 	public Boolean resetIsCompletedStatus() {
 		log.info("Resetting isWeeklySummaryCompleted to false");
 		isWeeklySummaryCompleted = false;

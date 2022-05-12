@@ -20,6 +20,7 @@ public class TwilioWhatsappService {
 	private static final PhoneNumber SANDBOX_NUM = new PhoneNumber("whatsapp:+14155238886");
 	private static final ImmutableMap<String, PhoneNumber> namePhoneNumMap;
 
+	// TODO stop pushing phone number to git
 	static {
 		ImmutableMap.Builder<String, PhoneNumber> builder = ImmutableMap.builder();
 		builder.put("David", new PhoneNumber("whatsapp:+85267418606"))

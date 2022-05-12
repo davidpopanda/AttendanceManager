@@ -42,9 +42,15 @@ public class SummaryController {
 		return new ResponseEntity<>(summary, HttpStatus.OK);
 	}
 
-	@PostMapping("/reset/status")
+	@PostMapping("/status/reset")
 	public ResponseEntity<String> resetStatus() {
 		Boolean response = attendanceService.resetIsCompletedStatus();
+		return new ResponseEntity<>(response.toString(), HttpStatus.OK);
+	}
+
+	@GetMapping("/status")
+	public ResponseEntity<String> getStatus() {
+		Boolean response = attendanceService.getIsWeeklySummaryCompleted();
 		return new ResponseEntity<>(response.toString(), HttpStatus.OK);
 	}
 
