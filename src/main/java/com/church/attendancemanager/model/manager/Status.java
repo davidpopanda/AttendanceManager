@@ -1,4 +1,4 @@
-package com.church.attendancemanager.model.manager.entity;
+package com.church.attendancemanager.model.manager;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

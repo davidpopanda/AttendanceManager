@@ -6,8 +6,9 @@ import java.time.format.DateTimeFormatter;
 import javax.annotation.Nonnull;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
+
+import com.church.attendancemanager.model.manager.dto.WeeklySummary;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,37 +28,37 @@ public class AttendanceService {
 	@Value("${force.send.summary:false}")
 	private boolean isForceSendSummary;
 
-	public String sendSummary(boolean isForce, LocalDate date) {
-		final Pair<String, Boolean> weeklyMainSummaryMessageIsDone = getSummary(date);
+	public String sendSummaryMessage(boolean isForce, LocalDate date) {
+		final WeeklySummary weeklySummary = getWeeklySummary(date);
 		log.info("Sending Summary");
 		boolean isForceSend = isForceSendSummary || isForce;
 		if (isWeeklySummaryCompleted && !isForceSend) {
 			log.info("Weekly Summary is completed, no summary will be sent again.");
-			return weeklyMainSummaryMessageIsDone.getFirst();
+			return weeklySummary.toString();
 		}
-		whatsappService.sendMessageToAll(weeklyMainSummaryMessageIsDone.getFirst());
-		isWeeklySummaryCompleted = weeklyMainSummaryMessageIsDone.getSecond();
+		whatsappService.sendMessageToAll(weeklySummary.toString());
+		isWeeklySummaryCompleted = weeklySummary.isComplete();
 
 		log.info("Finished Sending Summary");
-		return weeklyMainSummaryMessageIsDone.getFirst();
+		return weeklySummary.toString();
 	}
 
-	private Pair<String, Boolean> getSummary(LocalDate requestedDate) {
-		log.info("Generating Summary");
+	public WeeklySummary getWeeklySummary(LocalDate requestedDate) {
+		log.info("Generating Weekly Summary");
 		// Use current dat as default
 		if (requestedDate == null) {
 			requestedDate = LocalDate.now();
 		}
 		log.info("Current date time: {}", formatter.format(requestedDate));
-		return googleSheetService.getWeeklySummaryMessage(requestedDate);
+		return googleSheetService.getWeeklySummary(requestedDate);
 	}
 
-	public String getSummaryMessage(LocalDate requestedDate) {
-		Pair<String, Boolean> response = getSummary(requestedDate);
-		return response.getFirst();
+	public String getWeeklySummaryMessage(LocalDate requestedDate) {
+		WeeklySummary weeklySummary = getWeeklySummary(requestedDate);
+		return weeklySummary.toString();
 	}
 
-	public Boolean getIsWeeklySummaryCompleted(){
+	public Boolean getIsWeeklySummaryCompleted() {
 		return isWeeklySummaryCompleted;
 	}
 

@@ -2,6 +2,8 @@ package com.church.attendancemanager.model.googlesheetsummary;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -9,11 +11,12 @@ import java.util.List;
 import javax.annotation.Nonnull;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import com.church.attendancemanager.model.manager.entity.Grade;
+import com.church.attendancemanager.model.manager.Grade;
+import com.church.attendancemanager.model.manager.dto.GradeSummary;
+import com.church.attendancemanager.model.manager.dto.Summary;
 import com.google.api.services.sheets.v4.Sheets;
 import com.google.api.services.sheets.v4.model.ValueRange;
 
@@ -53,11 +56,24 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 	private String elderSummaryRange;
 	@Value("${first.row.offset}")
 	private int firstRowOffset;
+	@Value("${first.sunday.date}")
+	private String firstSundayDateStr;
+
+	@Nonnull
+	private DateTimeFormatter formatter;
+
 	private String summaryId;
 	private String summaryRange;
 	private int currentRowNum;
 
-	private void setup() {
+	private int getRowOffsetByCurrentDate(final LocalDate date) {
+		LocalDate firstSunday = LocalDate.parse(firstSundayDateStr, formatter);
+		var diff = firstSunday.until(date, ChronoUnit.DAYS);
+		return (int) (diff / 7);
+	}
+
+	private void setup(final LocalDate date) {
+		currentRowNum = getRowOffsetByCurrentDate(date);
 		currentRowNum += firstRowOffset;
 		switch (grade) {
 		case KID:
@@ -82,69 +98,38 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 	}
 
 	@Override
-	public Pair<String, Boolean> getSummaryMessage(final LocalDate currentDate) {
+	public Summary getSummary(final LocalDate date) {
 		log.info("Getting Summary for Grade: {}", grade.name);
-		setup();
+		setup(date);
 		ValueRange request;
 		try {
 			request = service.spreadsheets().values().get(summaryId, summaryRange).execute();
 		} catch (IOException e) {
 			e.printStackTrace();
 			log.error("Failed to get Summary for Grade: {}, error: {}", grade.name, e.getMessage());
-			return Pair.of("Failed to get Summary for Grade: " + grade.name, false);
+			return GradeSummary.builder()
+					.grade(grade)
+					.errorMessage("Failed to get Summary for Grade: " + grade.name)
+					.isError(true)
+					.build();
 		}
 		List<List<Object>> sheet = request.getValues();
-
-		LinkedHashMap<String, Boolean> classNewStudentMap;
+		GradeSummary gradeSummary;
 		try {
-			classNewStudentMap = parseSummarySheet(sheet);
+			gradeSummary = parseSummarySheet(sheet);
 		} catch (Exception e) {
 			log.error("Error occurs when parsing Weekly Summary for grade: {}, error: {}", grade.name, e.getMessage());
-			return Pair.of("Error occurs when parsing Weekly Summary for grade: " + grade.name + ".", false);
+			return GradeSummary.builder()
+					.grade(grade)
+					.errorMessage("Error occurs when parsing Weekly Summary for grade: " + grade.name)
+					.isError(true)
+					.build();
 		}
-		Pair<String, Boolean> messageIsDonePair = buildSummaryMessage(classNewStudentMap);
-		String message = messageIsDonePair.getFirst();
-		log.info(message);
-		return messageIsDonePair;
+		log.info(gradeSummary.toString());
+		return gradeSummary;
 	}
 
-	private Pair<String, Boolean> buildSummaryMessage(LinkedHashMap<String, Boolean> classNewStudentMap) {
-		StringBuilder message = new StringBuilder();
-		ArrayList<String> newStudentClass = new ArrayList<>();
-		ArrayList<String> notFilledClass = new ArrayList<>();
-		for (var entry : classNewStudentMap.entrySet()) {
-			if (entry.getValue() == null) {
-				notFilledClass.add(entry.getKey());
-			} else if (entry.getValue()) {
-				newStudentClass.add(entry.getKey());
-			}
-		}
-		message.append(grade.name);
-		message.append("\n");
-		message.append("未點: ");
-		if (notFilledClass.size() == 0) {
-			message.append("冇");
-		} else {
-			for (String name : notFilledClass) {
-				message.append(name);
-				message.append(" ");
-			}
-		}
-
-		message.append("\n新同學:");
-		if (newStudentClass.size() == 0) {
-			message.append("冇");
-		} else {
-			for (String name : newStudentClass) {
-				message.append(name);
-				message.append(" ");
-			}
-		}
-		message.append("\n-------------");
-		return Pair.of(message.toString(), notFilledClass.isEmpty());
-	}
-
-	private LinkedHashMap<String, Boolean> parseSummarySheet(List<List<Object>> sheet) {
+	private GradeSummary parseSummarySheet(List<List<Object>> sheet) {
 		ArrayList<String> classNames = new ArrayList<>();
 		LinkedHashMap<String, Boolean> classNewStudentMap = new LinkedHashMap<>();
 		int rowCount = 0;
@@ -162,13 +147,31 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 		}
 		log.info("extracted newStudentCountsMap: {} ", classNewStudentMap);
 		if (classNewStudentMap.size() == 0) {
-			log.info("All class in Grade: {} is empty.", grade);
+			log.info("All class in Grade: {} is empty.", grade.name);
 			for (String className : classNames) {
 				classNewStudentMap.put(className, null);
 			}
 		}
 
-		return classNewStudentMap;
+		return parseSummary(classNewStudentMap);
+	}
+
+	private GradeSummary parseSummary(LinkedHashMap<String, Boolean> classNewStudentMap) {
+		ArrayList<String> newStudentClass = new ArrayList<>();
+		ArrayList<String> notFilledClass = new ArrayList<>();
+		for (var entry : classNewStudentMap.entrySet()) {
+			if (entry.getValue() == null) {
+				notFilledClass.add(entry.getKey());
+			} else if (entry.getValue()) {
+				newStudentClass.add(entry.getKey());
+			}
+		}
+		return GradeSummary.builder()
+				.grade(grade)
+				.newStudents(newStudentClass)
+				.unfilledClasses(notFilledClass)
+				.isError(false)
+				.build();
 	}
 
 	private void parseTitleRow(ArrayList<String> classNames, List<Object> row) {

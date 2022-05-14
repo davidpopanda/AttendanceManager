@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.church.attendancemanager.model.manager.dto.ClassGroupDTO;
 import com.church.attendancemanager.model.manager.entity.ClassGroup;
 import com.church.attendancemanager.service.ClassGroupService;
 
@@ -41,10 +40,9 @@ public class ClassGroupController {
 	}
 
 	@PostMapping(path = "/add", consumes = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<String> addClassGroup(@RequestBody ClassGroupDTO classGroupDTO) {
-		ClassGroup classGroup;
+	public ResponseEntity<String> addClassGroup(@RequestBody ClassGroup classGroup) {
 		try {
-			classGroup = classGroupService.createClassGroup(classGroupDTO);
+			classGroup = classGroupService.createClassGroup(classGroup);
 		} catch (IllegalArgumentException e) {
 			return ResponseEntity.badRequest().body(e.getMessage());
 		} catch (EntityExistsException e) {

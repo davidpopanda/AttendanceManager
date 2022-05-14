@@ -13,10 +13,10 @@ import org.springframework.stereotype.Component;
 import com.church.attendancemanager.model.manager.entity.Attendance;
 import com.church.attendancemanager.model.manager.entity.AttendanceRecord;
 import com.church.attendancemanager.model.manager.entity.ClassGroup;
-import com.church.attendancemanager.model.manager.entity.Grade;
+import com.church.attendancemanager.model.manager.Grade;
 import com.church.attendancemanager.model.manager.entity.Person;
-import com.church.attendancemanager.model.manager.entity.Sex;
-import com.church.attendancemanager.model.manager.entity.Status;
+import com.church.attendancemanager.model.manager.Sex;
+import com.church.attendancemanager.model.manager.Status;
 import com.church.attendancemanager.repository.AttendanceRecordRepository;
 import com.church.attendancemanager.repository.AttendanceRepository;
 import com.church.attendancemanager.repository.ClassGroupRepository;
@@ -61,7 +61,7 @@ public class AttendanceManager {
 	}
 
 	private void scheduleJobTest() {
-		attendanceService.sendSummary(false, null);
+		attendanceService.sendSummaryMessage(false, null);
 	}
 
 	private void dbTest() {

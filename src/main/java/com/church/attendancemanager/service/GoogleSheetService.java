@@ -7,20 +7,21 @@ import java.io.InputStreamReader;
 import java.security.GeneralSecurityException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 import javax.annotation.Nonnull;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 
 import com.church.attendancemanager.model.googlesheetsummary.AbstractSummaryParser;
 import com.church.attendancemanager.model.googlesheetsummary.SummaryParserFactory;
 import com.church.attendancemanager.model.googlesheetsummary.SummaryType;
-import com.church.attendancemanager.model.manager.entity.Grade;
+import com.church.attendancemanager.model.manager.Grade;
+import com.church.attendancemanager.model.manager.dto.GradeSummary;
+import com.church.attendancemanager.model.manager.dto.MainSummary;
+import com.church.attendancemanager.model.manager.dto.WeeklySummary;
 import com.google.api.client.auth.oauth2.Credential;
 import com.google.api.client.extensions.java6.auth.oauth2.AuthorizationCodeInstalledApp;
 import com.google.api.client.extensions.jetty.auth.oauth2.LocalServerReceiver;
@@ -33,7 +34,6 @@ import com.google.api.client.json.jackson2.JacksonFactory;
 import com.google.api.client.util.store.FileDataStoreFactory;
 import com.google.api.services.sheets.v4.Sheets;
 import com.google.api.services.sheets.v4.SheetsScopes;
-import com.google.api.services.sheets.v4.model.ValueRange;
 import com.google.common.collect.ImmutableList;
 
 import lombok.RequiredArgsConstructor;
@@ -65,9 +65,6 @@ public class GoogleSheetService {
 
 	@Nonnull
 	private final SummaryParserFactory summaryParserFactory;
-
-	@Value("${first.sunday.date}")
-	private String firstSundayDateStr;
 
 	private static void setUp() throws GeneralSecurityException, IOException {
 		final NetHttpTransport HTTP_TRANSPORT = GoogleNetHttpTransport.newTrustedTransport();
@@ -104,80 +101,34 @@ public class GoogleSheetService {
 		return new AuthorizationCodeInstalledApp(flow, receiver).authorize("user");
 	}
 
-	public void test() throws IOException, GeneralSecurityException {
-		// Build a new authorized API client service.
-		final NetHttpTransport HTTP_TRANSPORT = GoogleNetHttpTransport.newTrustedTransport();
-		final String spreadsheetId = "1N0-Jh8LEa1egmDnoAqkZ9DTw1SD_X5tKPw-y-lsKHws";
-		final String range = "查經班!A1:K30";
-		Sheets service = new Sheets.Builder(HTTP_TRANSPORT, JSON_FACTORY, getCredentials(HTTP_TRANSPORT))
-				.setApplicationName(APPLICATION_NAME)
-				.build();
-		ValueRange response = service.spreadsheets().values().get(spreadsheetId, range).execute();
-		List<List<Object>> values = response.getValues();
-		if (values == null || values.isEmpty()) {
-			System.out.println("No data found.");
-		} else {
-			System.out.println("Name, Major");
-			for (List<Object> row : values) {
-				// Print columns A and E, which correspond to indices 0 and 4.
-				System.out.printf("%s, %s\n", row.get(0), row.get(4));
-			}
-		}
-	}
-
-	public Pair<String, Boolean> getWeeklySummaryMessage(final LocalDate currentDate) {
+	public WeeklySummary getWeeklySummary(final LocalDate currentDate) {
+		WeeklySummary weeklySummary = new WeeklySummary();
 		try {
 			setUp();
 		} catch (GeneralSecurityException | IOException e) {
 			e.printStackTrace();
 			log.error("Failed to setup connection to Google Sheet, error: {}", e.getMessage());
-			return Pair.of("Failed to setup connection to Google Sheet.", false);
+			weeklySummary.setErrorMessage("Failed to setup connection to Google Sheet.");
+			weeklySummary.setIsSuccess(false);
+			return weeklySummary;
 		}
-		boolean isComplete = false;
+
 		AbstractSummaryParser mainSummaryParser = summaryParserFactory.getParser(SummaryType.MAIN, null, service,
-				formatter, 0);
-
-		Pair<String, Boolean> mainSummaryMessageIsDonePair = mainSummaryParser.getSummaryMessage(currentDate);
-		String mainSummaryMsg = null;
-		if (mainSummaryMessageIsDonePair != null) {
-			mainSummaryMsg = mainSummaryMessageIsDonePair.getFirst();
-			isComplete = mainSummaryMessageIsDonePair.getSecond();
-		}
-
-		StringBuilder message = new StringBuilder();
-
-		int currentRowNum = getRowOffsetByCurrentDate(currentDate);
-
+				formatter);
+		final MainSummary mainSummary = (MainSummary) mainSummaryParser.getSummary(currentDate);
+		List<GradeSummary> gradeSummaryList = new ArrayList<>();
 		for (Grade grade : grades) {
-			AbstractSummaryParser parser = summaryParserFactory.getParser(SummaryType.GRADE, grade, service, formatter,
-					currentRowNum);
-			Pair<String, Boolean> summaryMessageIsDonePair = parser.getSummaryMessage(currentDate);
-			String summaryMessage = null;
-			if (summaryMessageIsDonePair != null) {
-				summaryMessage = summaryMessageIsDonePair.getFirst();
-				isComplete |= summaryMessageIsDonePair.getSecond();
-			}
-			if (summaryMessage != null) {
-				message.append("\n");
-				message.append(summaryMessage);
-			}
+			AbstractSummaryParser parser = summaryParserFactory.getParser(SummaryType.GRADE, grade, service, formatter);
+			GradeSummary gradeSummary = (GradeSummary) parser.getSummary(currentDate);
+			gradeSummaryList.add(gradeSummary);
 		}
 
-		if (mainSummaryMsg != null) {
-			message.append("\n");
-			message.append(mainSummaryMsg);
-		}
+		weeklySummary.setMainSummary(mainSummary);
+		weeklySummary.setDate(mainSummary.getDate());
+		weeklySummary.setGradeSummaryList(gradeSummaryList);
+		weeklySummary.setIsSuccess(true);
 
-		if (message.length() == 0) {
-			message.append("No summary message can be generated.");
-		}
-
-		return Pair.of(message.toString(), isComplete);
+		return weeklySummary;
 	}
 
-	private int getRowOffsetByCurrentDate(final LocalDate localDate) {
-		LocalDate firstSunday = LocalDate.parse(firstSundayDateStr, formatter);
-		var diff = firstSunday.until(localDate, ChronoUnit.DAYS);
-		return (int) (diff / 7);
-	}
 }

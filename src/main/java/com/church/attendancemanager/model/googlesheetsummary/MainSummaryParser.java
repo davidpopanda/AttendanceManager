@@ -12,6 +12,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 
+import com.church.attendancemanager.model.manager.dto.MainSummary;
+import com.church.attendancemanager.model.manager.dto.Summary;
 import com.google.api.services.sheets.v4.Sheets;
 import com.google.api.services.sheets.v4.model.ValueRange;
 
@@ -39,8 +41,9 @@ public class MainSummaryParser extends AbstractSummaryParser {
 	@Value("${main.summary.range}")
 	private String summaryRange;
 
-	@Override
-	public Pair<String, Boolean> getSummaryMessage(final LocalDate currentDate) {
+	private LocalDate summaryDate;
+
+	private Pair<String, Boolean> getSummaryMessage(final LocalDate currentDate) {
 		log.info("Getting weekly Main summary");
 		ValueRange response;
 		try {
@@ -60,12 +63,13 @@ public class MainSummaryParser extends AbstractSummaryParser {
 				if (diff.getMonths() == 0 && diff.getDays() < 7) {
 					log.info("Matched past week Sunday Summary, Date: {}", row.get(0));
 					message = "Weekly Summary\n" + row.get(16).toString();
+					summaryDate = LocalDate.parse(String.valueOf(row.get(0)), formatter);
 					log.info(message);
 					return Pair.of(message, true);
 				}
 			}
 		} catch (Exception e) {
-			log.error("Error occurs when parsing Weekly Main Summary.Error: {}", e.getMessage());
+			log.error("Error occurs when parsing Weekly Main Summary. Error: {}", e.getMessage());
 			message = "Error occurs when parsing Weekly Main Summary";
 		}
 		log.error("No weekly report matched by date, current date: {}", currentDate);
@@ -73,5 +77,25 @@ public class MainSummaryParser extends AbstractSummaryParser {
 			message = "Error occurs when parsing Weekly Main Summary for date: " + currentDate;
 		}
 		return Pair.of(message, false);
+	}
+
+	@Override
+	public Summary getSummary(LocalDate date) {
+		Pair<String, Boolean> summaryMessagePair = getSummaryMessage(date);
+		boolean isSuccess = summaryMessagePair.getSecond();
+		String message = null;
+		String errorMessage = null;
+		if (isSuccess) {
+			message = summaryMessagePair.getFirst();
+		} else {
+			errorMessage = summaryMessagePair.getFirst();
+		}
+		return MainSummary.builder()
+				.date(summaryDate)
+				.mainSummaryMessage(message)
+				.isComplete(isSuccess)
+				.isError(!isSuccess)
+				.errorMessage(errorMessage)
+				.build();
 	}
 }

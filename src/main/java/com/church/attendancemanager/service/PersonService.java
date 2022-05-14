@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import com.church.attendancemanager.helper.Mapper;
-import com.church.attendancemanager.model.manager.dto.PersonDTO;
 import com.church.attendancemanager.model.manager.entity.Person;
 import com.church.attendancemanager.repository.PersonRepository;
 
@@ -39,18 +38,18 @@ public class PersonService {
 		return personRepository.findByEnName(enName);
 	}
 
-	public Person createPerson(PersonDTO personDTO) {
-		if (personDTO == null || personDTO.getCnName() == null || personDTO.getCnName().isEmpty()) {
+	public Person createPerson(Person person) {
+		if (person == null || person.getCnName() == null || person.getCnName().isEmpty()) {
 			log.error("Person cnName cannot be null");
 			throw new IllegalArgumentException("Person cnName cannot be null");
 		}
-		Optional<Person> person = personRepository.findByCnName(personDTO.getCnName());
-		if (person.isEmpty()) {
-			log.info("Saving new Person, cnName: {}", personDTO.getCnName());
-			return personRepository.save(mapper.toPerson(personDTO));
+		Optional<Person> personDB = personRepository.findByCnName(person.getCnName());
+		if (personDB.isEmpty()) {
+			log.info("Saving new Person, cnName: {}", person.getCnName());
+			return personRepository.save(person);
 		}
-		log.warn("Person already exists, cnName: {}, id: {} ", person.get().getCnName(), person.get().getId());
-		throw new EntityExistsException("Person already exists, " + person.get());
+		log.warn("Person already exists, cnName: {}, id: {} ", personDB.get().getCnName(), personDB.get().getId());
+		throw new EntityExistsException("Person already exists, " + personDB.get());
 	}
 
 	public void deletePerson(Integer id) {

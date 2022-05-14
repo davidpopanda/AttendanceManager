@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.church.attendancemanager.model.manager.dto.PersonDTO;
 import com.church.attendancemanager.model.manager.entity.Person;
 import com.church.attendancemanager.service.PersonService;
 
@@ -49,10 +48,9 @@ public class PersonController {
 	}
 
 	@PostMapping(path = "/add", consumes = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<String> addPerson(@RequestBody PersonDTO personDTO) {
-		Person person;
+	public ResponseEntity<String> addPerson(@RequestBody Person person) {
 		try {
-			person = personService.createPerson(personDTO);
+			person = personService.createPerson(person);
 		} catch (IllegalArgumentException e) {
 			return ResponseEntity.badRequest().body(e.getMessage());
 		} catch (EntityExistsException e) {

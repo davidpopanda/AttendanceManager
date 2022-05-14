@@ -21,7 +21,7 @@ public class SchedulerService {
 	@Scheduled(cron = "${schedule.send.summary}", zone = HK_TIMEZONE)
 	public void scheduleSendSummary() {
 		log.info("Schedule job run SendSummary started");
-		attendanceService.sendSummary(false, LocalDate.now());
+		attendanceService.sendSummaryMessage(false, LocalDate.now());
 		log.info("Schedule job run SendSummary finished");
 	}
 

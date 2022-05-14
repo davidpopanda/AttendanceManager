@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import com.church.attendancemanager.helper.Mapper;
-import com.church.attendancemanager.model.manager.dto.ClassGroupDTO;
 import com.church.attendancemanager.model.manager.entity.ClassGroup;
 import com.church.attendancemanager.repository.ClassGroupRepository;
 
@@ -35,21 +34,20 @@ public class ClassGroupService {
 		return classGroupList;
 	}
 
-	public ClassGroup createClassGroup(ClassGroupDTO classGroupDTO) {
-		if (classGroupDTO == null || classGroupDTO.getClassName() == null || classGroupDTO.getYear() == null) {
+	public ClassGroup createClassGroup(ClassGroup classGroup) {
+		if (classGroup == null || classGroup.getClassName() == null || classGroup.getYear() == null) {
 			log.error("ClassGroup class group name and year cannot be null");
 			throw new IllegalArgumentException("ClassGroup cnName cannot be null");
 		}
-		Optional<ClassGroup> classGroup = classGroupRepository.findByClassNameAndYear(classGroupDTO.getClassName(),
-				classGroupDTO.getYear());
-		if (classGroup.isEmpty()) {
-			log.info("Saving new ClassGroup, className: {}, year: {}", classGroupDTO.getClassName(),
-					classGroupDTO.getYear());
-			return classGroupRepository.save(mapper.toClassGroup(classGroupDTO));
+		Optional<ClassGroup> classGroupDB = classGroupRepository.findByClassNameAndYear(classGroup.getClassName(),
+				classGroup.getYear());
+		if (classGroupDB.isEmpty()) {
+			log.info("Saving new ClassGroup, className: {}, year: {}", classGroup.getClassName(), classGroup.getYear());
+			return classGroupRepository.save(classGroup);
 		}
-		log.warn("ClassGroup already exists, className: {}, year: {}, id: {} ", classGroupDTO.getClassName(),
-				classGroupDTO.getYear(), classGroup.get().getId());
-		throw new EntityExistsException("ClassGroup already exists, " + classGroup.get());
+		log.warn("ClassGroup already exists, className: {}, year: {}, id: {} ", classGroupDB.get().getClassName(),
+				classGroupDB.get().getYear(), classGroupDB.get().getId());
+		throw new EntityExistsException("ClassGroup already exists, " + classGroupDB.get());
 	}
 
 	public void deleteClassGroup(Integer id) {

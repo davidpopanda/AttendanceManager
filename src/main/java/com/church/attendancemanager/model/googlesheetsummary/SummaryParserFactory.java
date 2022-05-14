@@ -6,7 +6,7 @@ import javax.annotation.Nonnull;
 
 import org.springframework.stereotype.Component;
 
-import com.church.attendancemanager.model.manager.entity.Grade;
+import com.church.attendancemanager.model.manager.Grade;
 import com.google.api.services.sheets.v4.Sheets;
 
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ public class SummaryParserFactory {
 	private final GradeSummaryParser gradeSummaryParser;
 
 	public AbstractSummaryParser getParser(final SummaryType type, final Grade grade, final Sheets service,
-			final DateTimeFormatter formatter, final int currentRowNum) {
+			final DateTimeFormatter formatter) {
 		switch (type) {
 		case MAIN:
 			mainSummaryParser.setFormatter(formatter);
@@ -31,7 +31,7 @@ public class SummaryParserFactory {
 		case GRADE:
 			gradeSummaryParser.setGrade(grade);
 			gradeSummaryParser.setService(service);
-			gradeSummaryParser.setCurrentRowNum(currentRowNum);
+			gradeSummaryParser.setFormatter(formatter);
 			return gradeSummaryParser;
 		default:
 			throw new IllegalStateException("No Parser support for type: " + type);
