@@ -95,7 +95,6 @@ public class GoogleSheetService {
 				clientSecrets, SCOPES)
 						.setDataStoreFactory(new FileDataStoreFactory(new java.io.File(TOKENS_DIRECTORY_PATH)))
 						.setAccessType("offline")
-						.setApprovalPrompt("force")
 						.build();
 		LocalServerReceiver receiver = new LocalServerReceiver.Builder().setPort(8888).build();
 		return new AuthorizationCodeInstalledApp(flow, receiver).authorize("user");
@@ -117,16 +116,18 @@ public class GoogleSheetService {
 				formatter);
 		final MainSummary mainSummary = (MainSummary) mainSummaryParser.getSummary(currentDate);
 		List<GradeSummary> gradeSummaryList = new ArrayList<>();
+		boolean isError = false;
 		for (Grade grade : grades) {
 			AbstractSummaryParser parser = summaryParserFactory.getParser(SummaryType.GRADE, grade, service, formatter);
 			GradeSummary gradeSummary = (GradeSummary) parser.getSummary(currentDate);
 			gradeSummaryList.add(gradeSummary);
+			isError |= gradeSummary.getIsError();
 		}
 
 		weeklySummary.setMainSummary(mainSummary);
 		weeklySummary.setDate(mainSummary.getDate());
 		weeklySummary.setGradeSummaryList(gradeSummaryList);
-		weeklySummary.setIsSuccess(true);
+		weeklySummary.setIsSuccess(!mainSummary.getIsError() && !isError);
 
 		return weeklySummary;
 	}

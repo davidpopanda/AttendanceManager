@@ -111,6 +111,8 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 					.grade(grade)
 					.errorMessage("Failed to get Summary for Grade: " + grade.name)
 					.isError(true)
+					.newStudents(List.of())
+					.unfilledClasses(List.of())
 					.build();
 		}
 		List<List<Object>> sheet = request.getValues();
@@ -123,6 +125,8 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 					.grade(grade)
 					.errorMessage("Error occurs when parsing Weekly Summary for grade: " + grade.name)
 					.isError(true)
+					.newStudents(List.of())
+					.unfilledClasses(List.of())
 					.build();
 		}
 		log.info(gradeSummary.toString());

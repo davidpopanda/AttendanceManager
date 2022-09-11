@@ -1,7 +1,5 @@
 package com.church.attendancemanager.model.manager.dto;
 
-import java.time.LocalDate;
-
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
