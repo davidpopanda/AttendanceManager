@@ -23,10 +23,12 @@ public class TwilioWhatsappService {
 	// TODO stop pushing phone number to git
 	static {
 		ImmutableMap.Builder<String, PhoneNumber> builder = ImmutableMap.builder();
-		builder.put("David", new PhoneNumber("whatsapp:+85267418606"))
-				.put("Ingrid", new PhoneNumber("whatsapp:+85265424130"))
-				.put("Susanna", new PhoneNumber("whatsapp:+85261021122"))
-				.put("Rebekah", new PhoneNumber("whatsapp:+85298303578"));
+		builder.put("Ingrid", new PhoneNumber("whatsapp:+85265424130"))
+				.put("Susanna", new PhoneNumber("whatsapp:+85261021122"));
+		// builder.put("David", new PhoneNumber("whatsapp:+85267418606"))
+		// .put("Ingrid", new PhoneNumber("whatsapp:+85265424130"))
+		// .put("Susanna", new PhoneNumber("whatsapp:+85261021122"))
+		// .put("Rebekah", new PhoneNumber("whatsapp:+85298303578"));
 		namePhoneNumMap = builder.build();
 	}
 
@@ -35,7 +37,7 @@ public class TwilioWhatsappService {
 
 	public void sendMessageToAll(String body) {
 		if (!isSendWhatsappMessage) {
-			log.info("Sending Whatsapp Message is disabled");
+			log.warn("Sending Whatsapp Message is disabled");
 			return;
 		}
 		log.info("Sending message to all phone num");
@@ -46,7 +48,7 @@ public class TwilioWhatsappService {
 				Message message = Message.creator(num, SANDBOX_NUM, body).create();
 				System.out.println(message.getSid());
 			} catch (ApiException e) {
-				log.warn("An exception occurs while sending message to PhoneNum: " + num + "with error message: "
+				log.error("An exception occurs while sending message to PhoneNum: " + num + "with error message: "
 						+ e.getMessage());
 			}
 		}

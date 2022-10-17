@@ -10,13 +10,13 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+import com.church.attendancemanager.model.manager.Grade;
+import com.church.attendancemanager.model.manager.Sex;
+import com.church.attendancemanager.model.manager.Status;
 import com.church.attendancemanager.model.manager.entity.Attendance;
 import com.church.attendancemanager.model.manager.entity.AttendanceRecord;
 import com.church.attendancemanager.model.manager.entity.ClassGroup;
-import com.church.attendancemanager.model.manager.Grade;
 import com.church.attendancemanager.model.manager.entity.Person;
-import com.church.attendancemanager.model.manager.Sex;
-import com.church.attendancemanager.model.manager.Status;
 import com.church.attendancemanager.repository.AttendanceRecordRepository;
 import com.church.attendancemanager.repository.AttendanceRepository;
 import com.church.attendancemanager.repository.ClassGroupRepository;
@@ -58,10 +58,6 @@ public class AttendanceManager {
 		// dbTest();
 		// whatsappService.sendMessageTest();
 		// scheduleJobTest();
-	}
-
-	private void scheduleJobTest() {
-		attendanceService.sendSummaryMessage(false, null);
 	}
 
 	private void dbTest() {

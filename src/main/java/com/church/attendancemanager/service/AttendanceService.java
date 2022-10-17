@@ -30,7 +30,6 @@ public class AttendanceService {
 
 	public String sendSummaryMessage(boolean isForce, LocalDate date) {
 		final WeeklySummary weeklySummary = getWeeklySummary(date);
-		log.info("Sending Summary");
 		boolean isForceSend = isForceSendSummary || isForce;
 		if (isWeeklySummaryCompleted && !isForceSend) {
 			log.info("Weekly Summary is completed, no summary will be sent again.");

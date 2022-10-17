@@ -1,5 +1,6 @@
 package com.church.attendancemanager.service;
 
+import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,6 +28,7 @@ import com.google.api.client.extensions.java6.auth.oauth2.AuthorizationCodeInsta
 import com.google.api.client.extensions.jetty.auth.oauth2.LocalServerReceiver;
 import com.google.api.client.googleapis.auth.oauth2.GoogleAuthorizationCodeFlow;
 import com.google.api.client.googleapis.auth.oauth2.GoogleClientSecrets;
+import com.google.api.client.googleapis.auth.oauth2.GoogleCredential;
 import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
 import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.JsonFactory;
@@ -55,7 +57,10 @@ public class GoogleSheetService {
 	 */
 	private static final List<String> SCOPES = Collections.singletonList(SheetsScopes.SPREADSHEETS_READONLY);
 	private static final String CREDENTIALS_FILE_PATH = "/credentials.json";
+	private static final String SERVER_CREDENTIALS_FILE_PATH = "src/main/resources/server_credentials.json";
 	private static Sheets service;
+
+	private static boolean manualAuthorization = false;
 
 	static {
 		ImmutableList.Builder<Grade> builder = ImmutableList.builder();
@@ -67,9 +72,14 @@ public class GoogleSheetService {
 	private final SummaryParserFactory summaryParserFactory;
 
 	private static void setUp() throws GeneralSecurityException, IOException {
+		Credential credential;
 		final NetHttpTransport HTTP_TRANSPORT = GoogleNetHttpTransport.newTrustedTransport();
-		service = new Sheets.Builder(HTTP_TRANSPORT, JSON_FACTORY, getCredentials(HTTP_TRANSPORT))
-				.setApplicationName(APPLICATION_NAME)
+		if (manualAuthorization) {
+			credential = getCredentials(HTTP_TRANSPORT);
+		} else {
+			credential = getServerCredential();
+		}
+		service = new Sheets.Builder(HTTP_TRANSPORT, JSON_FACTORY, credential).setApplicationName(APPLICATION_NAME)
 				.build();
 	}
 
@@ -98,6 +108,10 @@ public class GoogleSheetService {
 						.build();
 		LocalServerReceiver receiver = new LocalServerReceiver.Builder().setPort(8888).build();
 		return new AuthorizationCodeInstalledApp(flow, receiver).authorize("user");
+	}
+
+	private static Credential getServerCredential() throws IOException {
+		return GoogleCredential.fromStream(new FileInputStream(SERVER_CREDENTIALS_FILE_PATH)).createScoped(SCOPES);
 	}
 
 	public WeeklySummary getWeeklySummary(final LocalDate currentDate) {
