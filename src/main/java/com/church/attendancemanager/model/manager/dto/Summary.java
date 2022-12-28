@@ -8,6 +8,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 @NoArgsConstructor
 public class Summary {
-	private Boolean isError;
+	private boolean isError;
 	private String errorMessage;
+	private boolean isEmpty;
 }

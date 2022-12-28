@@ -104,13 +104,7 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 		ValueRange request;
 		try {
 			if (!(StringUtils.hasLength(summaryId) && StringUtils.hasLength(summaryRange))) {
-				return GradeSummary.builder()
-						.grade(grade)
-						.errorMessage("No Summary for Grade: " + grade.name)
-						.isError(true)
-						.newStudents(List.of())
-						.unfilledClasses(List.of())
-						.build();
+				return GradeSummary.builder().grade(grade).isEmpty(true).build();
 			}
 			request = service.spreadsheets().values().get(summaryId, summaryRange).execute();
 		} catch (IOException e) {
@@ -120,8 +114,6 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 					.grade(grade)
 					.errorMessage("Failed to get Summary for Grade: " + grade.name)
 					.isError(true)
-					.newStudents(List.of())
-					.unfilledClasses(List.of())
 					.build();
 		}
 		List<List<Object>> sheet = request.getValues();

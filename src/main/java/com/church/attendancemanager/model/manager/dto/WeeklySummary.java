@@ -3,6 +3,8 @@ package com.church.attendancemanager.model.manager.dto;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.util.StringUtils;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
@@ -33,13 +35,17 @@ public class WeeklySummary {
 	public String toString() {
 		StringBuilder message = new StringBuilder();
 		for (GradeSummary summary : gradeSummaryList) {
-			message.append(summary.toString());
+			String summaryText = summary.toString();
+			if (!StringUtils.hasLength(summaryText)) {
+				continue;
+			}
+			message.append(summaryText);
 			message.append("\n");
 			message.append("-------------\n");
 		}
 		if (mainSummary == null) {
 			message.append("Main Summary Cannot be parsed.");
-		} else if (mainSummary.getIsError()) {
+		} else if (mainSummary.isError()) {
 			if (mainSummary.getErrorMessage() != null) {
 				message.append(mainSummary.getErrorMessage());
 			} else {

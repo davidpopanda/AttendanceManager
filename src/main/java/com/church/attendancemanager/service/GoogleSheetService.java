@@ -135,13 +135,13 @@ public class GoogleSheetService {
 			AbstractSummaryParser parser = summaryParserFactory.getParser(SummaryType.GRADE, grade, service, formatter);
 			GradeSummary gradeSummary = (GradeSummary) parser.getSummary(currentDate);
 			gradeSummaryList.add(gradeSummary);
-			isError |= gradeSummary.getIsError();
+			isError |= gradeSummary.isError();
 		}
 
 		weeklySummary.setMainSummary(mainSummary);
 		weeklySummary.setDate(mainSummary.getDate());
 		weeklySummary.setGradeSummaryList(gradeSummaryList);
-		weeklySummary.setIsSuccess(!mainSummary.getIsError() && !isError);
+		weeklySummary.setIsSuccess(!mainSummary.isError() && !isError);
 
 		return weeklySummary;
 	}

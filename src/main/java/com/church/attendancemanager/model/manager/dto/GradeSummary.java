@@ -19,16 +19,19 @@ public class GradeSummary extends Summary {
 	private List<String> newStudents;
 
 	public boolean isComplete() {
-		return unfilledClasses.isEmpty() && !getIsError();
+		return unfilledClasses.isEmpty() && !isError();
 	}
 
 	@Override
 	public String toString() {
+		if (isEmpty()) {
+			return "";
+		}
 		StringBuilder message = new StringBuilder();
 		message.append(grade.getName());
 		message.append("\n");
 
-		if (getIsError()) {
+		if (isError()) {
 			message.append(getErrorMessage());
 			return message.toString();
 		}
