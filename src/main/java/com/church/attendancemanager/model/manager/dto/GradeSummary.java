@@ -30,7 +30,6 @@ public class GradeSummary extends Summary {
 
 		if (getIsError()) {
 			message.append(getErrorMessage());
-			message.append("\n");
 			return message.toString();
 		}
 
