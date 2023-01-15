@@ -19,7 +19,7 @@ public class GradeSummary extends Summary {
 	private List<String> newStudents;
 
 	public boolean isComplete() {
-		return unfilledClasses.isEmpty() && !isError();
+		return isEmpty() || (unfilledClasses.isEmpty() && !isError());
 	}
 
 	@Override
