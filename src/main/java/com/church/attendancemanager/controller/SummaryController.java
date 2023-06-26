@@ -65,4 +65,10 @@ public class SummaryController {
 		return new ResponseEntity<>(response.toString(), HttpStatus.OK);
 	}
 
+	@PostMapping("/status/force/complete")
+	public ResponseEntity<String> forceComplete() {
+		attendanceService.forceComplete();
+		return new ResponseEntity<>("Force completed summary", HttpStatus.OK);
+	}
+
 }

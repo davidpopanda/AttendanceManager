@@ -66,4 +66,8 @@ public class AttendanceService {
 		isWeeklySummaryCompleted = false;
 		return isWeeklySummaryCompleted;
 	}
+
+	public void forceComplete(){
+		isWeeklySummaryCompleted = true;
+	}
 }

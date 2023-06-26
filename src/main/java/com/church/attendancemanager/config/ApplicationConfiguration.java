@@ -16,11 +16,19 @@ public class ApplicationConfiguration {
 
 	}
 
-	@Profile("2023")
+	@Profile("2023A")
 	@PropertySource("classpath:application.properties")
-	@PropertySource("classpath:application-2022.properties")
+	@PropertySource("classpath:application-2023A.properties")
 	@Configuration(value = "envProfile", proxyBeanMethods = false)
-	static class EnvProfile2023 {
+	static class EnvProfile2023A {
+
+	}
+
+	@Profile("2023B")
+	@PropertySource("classpath:application.properties")
+	@PropertySource("classpath:application-2023B.properties")
+	@Configuration(value = "envProfile", proxyBeanMethods = false)
+	static class EnvProfile2023B {
 
 	}
 }
