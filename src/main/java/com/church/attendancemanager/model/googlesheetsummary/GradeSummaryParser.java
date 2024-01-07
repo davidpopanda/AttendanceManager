@@ -151,7 +151,7 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 			rowCount += 1;
 		}
 		log.info("extracted newStudentCountsMap: {} ", classNewStudentMap);
-		if (classNewStudentMap.size() == 0) {
+		if (classNewStudentMap.isEmpty()) {
 			log.info("All class in Grade: {} is empty.", grade.name);
 			for (String className : classNames) {
 				classNewStudentMap.put(className, null);

@@ -17,9 +17,12 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Slf4j
 public class AttendanceService {
-	private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d/M/yyyy");
+
+	private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
 	@Nonnull
 	final private GoogleSheetService googleSheetService;
+
 	@Nonnull
 	final private TwilioWhatsappService whatsappService;
 
@@ -44,7 +47,7 @@ public class AttendanceService {
 
 	public WeeklySummary getWeeklySummary(LocalDate requestedDate) {
 		log.info("Generating Weekly Summary");
-		// Use current dat as default
+		// Use current date as default
 		if (requestedDate == null) {
 			requestedDate = LocalDate.now();
 		}
