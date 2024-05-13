@@ -17,6 +17,7 @@ _To Run the Jar in CMD Window 11 with active profile_\
 change the MySQL connection string to local mysql 
 `docker compose-up --build`
 The image can be run as container in Docker Desktop as well
+make sure the port is mapped correctly when starting the container in Docker Desktop (e.g. 8080:8080)
 
 ## To build Docker and Run on NAS
 
