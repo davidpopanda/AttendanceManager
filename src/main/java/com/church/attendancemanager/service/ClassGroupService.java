@@ -19,8 +19,8 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @Slf4j
 public class ClassGroupService {
-	@Autowired
-	ClassGroupRepository classGroupRepository;
+	@Autowired(required = false)
+	private ClassGroupRepository classGroupRepository;
 
 	@Autowired
 	private Mapper mapper;

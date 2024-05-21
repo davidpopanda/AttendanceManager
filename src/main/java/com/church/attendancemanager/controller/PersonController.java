@@ -8,6 +8,7 @@ import javax.persistence.EntityExistsException;
 import javax.persistence.EntityNotFoundException;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +26,7 @@ import com.church.attendancemanager.service.PersonService;
 
 @RestController
 @RequestMapping(path = "/person")
+@Profile("database")
 public class PersonController {
 	@Autowired
 	private PersonService personService;
