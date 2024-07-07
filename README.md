@@ -33,3 +33,8 @@ HTTPS Port: 2323
 For external access, port forwarding need to be setup and can be done in DSM
 Control Panel > External Access > Router Configuration
 Create New Port forward, select Package portal
+
+When changing to a new config change the below items
+1. create the configuration file
+2. update Dockerfile to use the new config
+3. build and deploy again
