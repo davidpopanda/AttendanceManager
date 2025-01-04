@@ -1,12 +1,12 @@
 # Attendance Manager
 
 ## To Update Config for New Year Classes
+
 1. Create new application config file (e.g. application-2025A.properties)
 2. Update the summary.id and range for classes
 3. Update first.sunday.date
 4. Add static class in ApplicationConfiguration
-5. Give Church Attendance Manager READ access permission to the spreadsheet 
-
+5. Give Church Attendance Manager READ access permission to the spreadsheet
 
 ## Package Project
 
@@ -28,6 +28,7 @@ make sure the port is mapped correctly when starting the container in Docker Des
 
 ## To build Docker and Run on NAS
 
+change the active profile for the entrypoint in DockerFile
 change the MySQL connection string to NAS MySQL server
 `docker compose up --build`
 `docker save -o image attendancemanager-server`
@@ -42,11 +43,11 @@ create a webserver for the image in WebStation
 5. Next -> Done
 6. Go to Web Station to configure the web portal... -> Okay
 7. Port type: Port based
-8. Update Port Number
+8. Update Port Number (if the web server already exist for port 1212/2323, just change it to the new running service)
    HTTP Port: 1212
    HTTPS Port: 2323
 9. Create
-10. Port forwarding 2323 to 23 23
+10. Control Panel -> Router Configuration -> Port forwarding 2323 to 2323
 
 For external access, port forwarding need to be setup and can be done in DSM
 Control Panel > External Access > Router Configuration
