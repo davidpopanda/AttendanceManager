@@ -1,5 +1,13 @@
 # Attendance Manager
 
+## To Update Config for New Year Classes
+1. Create new application config file (e.g. application-2025A.properties)
+2. Update the summary.id and range for classes
+3. Update first.sunday.date
+4. Add static class in ApplicationConfiguration
+5. Give Church Attendance Manager READ access permission to the spreadsheet 
+
+
 ## Package Project
 
 _The packaged java is outputted to default directory in `/target`_\
