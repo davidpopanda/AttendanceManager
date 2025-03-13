@@ -5,8 +5,10 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
 
@@ -42,18 +44,38 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 	private String kidSummaryId;
 	@Value("${kid.summary.range}")
 	private String kidSummaryRange;
+	@Value("${kid.count.column.range}")
+	private String kidCountColumnRange;
+	@Value("${kid.show.enable}")
+	private boolean kidShowEnable;
+
 	@Value("${teen.summary.id}")
 	private String teenSummaryId;
 	@Value("${teen.summary.range}")
 	private String teenSummaryRange;
+	@Value("${teen.count.column.range}")
+	private String teenCountColumnRange;
+	@Value("${teen.show.enable}")
+	private boolean teenShowEnable;
+
 	@Value("${adult.summary.id}")
 	private String adultSummaryId;
 	@Value("${adult.summary.range}")
 	private String adultSummaryRange;
+	@Value("${adult.count.column.range}")
+	private String adultCountColumnRange;
+	@Value("${adult.show.enable}")
+	private boolean adultShowEnable;
+
 	@Value("${elder.summary.id}")
 	private String elderSummaryId;
 	@Value("${elder.summary.range}")
 	private String elderSummaryRange;
+	@Value("${elder.count.column.range}")
+	private String elderCountColumnRange;
+	@Value("${elder.show.enable}")
+	private boolean elderShowEnable;
+
 	@Value("${first.row.offset}")
 	private int firstRowOffset;
 	@Value("${first.sunday.date}")
@@ -64,7 +86,9 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 
 	private String summaryId;
 	private String summaryRange;
+	private String countColumnRange;
 	private int currentRowNum;
+	private boolean isShow;
 
 	private int getRowOffsetByCurrentDate(final LocalDate date) {
 		LocalDate firstSunday = LocalDate.parse(firstSundayDateStr, formatter);
@@ -79,18 +103,26 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 		case KID:
 			summaryId = kidSummaryId;
 			summaryRange = kidSummaryRange;
+			countColumnRange = kidCountColumnRange;
+			isShow = kidShowEnable;
 			break;
 		case TEEN:
 			summaryId = teenSummaryId;
 			summaryRange = teenSummaryRange;
+			countColumnRange = teenCountColumnRange;
+			isShow = teenShowEnable;
 			break;
 		case ADULT:
 			summaryId = adultSummaryId;
 			summaryRange = adultSummaryRange;
+			countColumnRange = adultCountColumnRange;
+			isShow = adultShowEnable;
 			break;
 		case ELDER:
 			summaryId = elderSummaryId;
 			summaryRange = elderSummaryRange;
+			countColumnRange = elderCountColumnRange;
+			isShow = elderShowEnable;
 			break;
 		default:
 			throw new IllegalStateException("Does not support grade: " + grade);
@@ -101,32 +133,48 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 	public Summary getSummary(final LocalDate date) {
 		log.info("Getting Summary for Grade: {}", grade.name);
 		setup(date);
-		ValueRange request;
+		if (!isShow) {
+			log.warn("Grade: {} is disabled", grade.name);
+			return GradeSummary.builder()
+					.grade(grade)
+					.gradeName(grade.name)
+					.isEmpty(true)
+					.unfilledClasses(List.of())
+					.isShow(false)
+					.build();
+		}
+		ValueRange requestForNewStudentRange;
+		ValueRange requestForCountRange;
 		try {
 			if (!(StringUtils.hasLength(summaryId) && StringUtils.hasLength(summaryRange))) {
-				return GradeSummary.builder().grade(grade).isEmpty(true).build();
+				throw new IllegalArgumentException("Summary ID and Range are mandatory");
 			}
-			request = service.spreadsheets().values().get(summaryId, summaryRange).execute();
-		} catch (IOException e) {
-			e.printStackTrace();
+			requestForNewStudentRange = service.spreadsheets().values().get(summaryId, summaryRange).execute();
+			requestForCountRange = service.spreadsheets().values().get(summaryId, countColumnRange).execute();
+		} catch (IOException | IllegalArgumentException e) {
 			log.error("Failed to get Summary for Grade: {}, error: {}", grade.name, e.getMessage());
 			return GradeSummary.builder()
 					.grade(grade)
+					.gradeName(grade.name)
 					.errorMessage("Failed to get Summary for Grade: " + grade.name)
 					.isError(true)
+					.isShow(true)
 					.build();
 		}
-		List<List<Object>> sheet = request.getValues();
+		List<List<Object>> newStudentSheet = requestForNewStudentRange.getValues();
+		List<List<Object>> countSheet = requestForCountRange.getValues();
 		GradeSummary gradeSummary;
 		try {
-			gradeSummary = parseSummarySheet(sheet);
+			gradeSummary = parseSummarySheet(newStudentSheet, countSheet);
 		} catch (Exception e) {
 			log.error("Error occurs when parsing Weekly Summary for grade: {}, error: {}", grade.name, e.getMessage());
 			return GradeSummary.builder()
 					.grade(grade)
+					.gradeName(grade.name)
 					.errorMessage("Error occurs when parsing Weekly Summary for grade: " + grade.name)
 					.isError(true)
-					.newStudents(List.of())
+					.isShow(true)
+					.classWithNewStudents(List.of())
 					.unfilledClasses(List.of())
 					.build();
 		}
@@ -134,11 +182,19 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 		return gradeSummary;
 	}
 
-	private GradeSummary parseSummarySheet(List<List<Object>> sheet) {
+	private GradeSummary parseSummarySheet(List<List<Object>> newStudentSheet, List<List<Object>> countSheet) {
+		// Parse Grade Count
+		List<Object> rowContent = countSheet.get(currentRowNum);
+		int teacherCount = Integer.parseInt((String) rowContent.get(0));
+		int studentCount = Integer.parseInt((String) rowContent.get(1));
+		int total = Integer.parseInt((String) rowContent.get(2));
+
+		// Parse Class - New Student Map
 		ArrayList<String> classNames = new ArrayList<>();
-		LinkedHashMap<String, Boolean> classNewStudentMap = new LinkedHashMap<>();
+		LinkedHashMap<String, Boolean> classHasNewStudentMap = new LinkedHashMap<>();
+		LinkedHashMap<String, List<String>> classNewStudentNameMap = new LinkedHashMap<>();
 		int rowCount = 0;
-		for (List<Object> row : sheet) {
+		for (List<Object> row : newStudentSheet) {
 			// Extract Title Row (with the class name)
 			if (rowCount == CLASS_NAME_ROW_ID) {
 				parseTitleRow(classNames, row);
@@ -146,35 +202,38 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 			// Parse Weekly Row
 			if (rowCount == currentRowNum) {
 				log.info("Parsing Weekly Row, rowNum:{}, row: {}", rowCount, row);
-				parseWeeklyRow(classNames, classNewStudentMap, row);
+				parseWeeklyRow(classNames, classHasNewStudentMap, classNewStudentNameMap, row);
 			}
 			rowCount += 1;
 		}
-		log.info("extracted newStudentCountsMap: {} ", classNewStudentMap);
-		if (classNewStudentMap.isEmpty()) {
+		log.info("extracted newStudentCountsMap: {} ", classHasNewStudentMap);
+		if (classHasNewStudentMap.isEmpty()) {
 			log.info("All class in Grade: {} is empty.", grade.name);
 			for (String className : classNames) {
-				classNewStudentMap.put(className, null);
+				classHasNewStudentMap.put(className, null);
 			}
 		}
 
-		return parseSummary(classNewStudentMap);
-	}
-
-	private GradeSummary parseSummary(LinkedHashMap<String, Boolean> classNewStudentMap) {
-		ArrayList<String> newStudentClass = new ArrayList<>();
+		ArrayList<String> classWithNewStudent = new ArrayList<>();
 		ArrayList<String> notFilledClass = new ArrayList<>();
-		for (var entry : classNewStudentMap.entrySet()) {
+		for (var entry : classHasNewStudentMap.entrySet()) {
 			if (entry.getValue() == null) {
 				notFilledClass.add(entry.getKey());
 			} else if (entry.getValue()) {
-				newStudentClass.add(entry.getKey());
+				classWithNewStudent.add(entry.getKey());
 			}
 		}
 		return GradeSummary.builder()
 				.grade(grade)
-				.newStudents(newStudentClass)
+				.gradeName(grade.name)
+				.teacherCount(teacherCount)
+				.studentCount(studentCount)
+				.total(total)
+				.classWithNewStudents(classWithNewStudent)
 				.unfilledClasses(notFilledClass)
+				.newStudentMap(classNewStudentNameMap)
+				.hasNewStudent(!classNewStudentNameMap.isEmpty())
+				.isShow(true)
 				.isError(false)
 				.build();
 	}
@@ -191,12 +250,15 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 		}
 	}
 
-	private void parseWeeklyRow(ArrayList<String> classNames, LinkedHashMap<String, Boolean> classNewStudentMap,
-			List<Object> row) {
-		int columnCount = 2;
-		int classIndex = 0;
+	private void parseWeeklyRow(ArrayList<String> classNames, LinkedHashMap<String, Boolean> classHasNewStudentMap,
+			LinkedHashMap<String, List<String>> classNewStudentNameMap, List<Object> row) {
+		int columnCount = 0;
+		int classIndex = -1;
 		for (Object value : row) {
 			if (columnCount % 4 == 0) {
+				classIndex += 1;
+			}
+			if ((columnCount - 2) % 4 == 0) {
 				String className = classNames.get(classIndex);
 				Boolean hasNewStudent = null;
 				if ("有".equals(value)) {
@@ -204,16 +266,21 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 				} else if ("沒有".equals(value)) {
 					hasNewStudent = false;
 				}
-				classNewStudentMap.put(className, hasNewStudent);
-				classIndex += 1;
+				classHasNewStudentMap.put(className, hasNewStudent);
+			}
+			if ((columnCount - 3) % 4 == 0) {
+				String names = value.toString();
+				if (names.isEmpty()) {
+					columnCount += 1;
+					continue;
+				}
+				String className = classNames.get(classIndex);
+				List<String> separatedNames = Arrays.stream(names.split("，"))
+						.map(String::trim)
+						.collect(Collectors.toList());
+				classNewStudentNameMap.put(className, separatedNames);
 			}
 			columnCount += 1;
-		}
-		// The class after class index has not filled, backfill the map.
-		if (classIndex != classNames.size()) {
-			for (int i = classIndex; i < classNames.size(); i += 1) {
-				classNewStudentMap.put(classNames.get(i), null);
-			}
 		}
 	}
 }

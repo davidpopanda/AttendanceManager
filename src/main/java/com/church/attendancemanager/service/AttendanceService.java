@@ -70,7 +70,7 @@ public class AttendanceService {
 		return isWeeklySummaryCompleted;
 	}
 
-	public void forceComplete(){
+	public void forceComplete() {
 		isWeeklySummaryCompleted = true;
 	}
 }

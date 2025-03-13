@@ -49,7 +49,6 @@ public class MainSummaryParser extends AbstractSummaryParser {
 		try {
 			response = service.spreadsheets().values().get(summaryId, summaryRange).execute();
 		} catch (IOException e) {
-			e.printStackTrace();
 			log.error("Failed to get Main Summary, error: {}", e.getMessage());
 			return Pair.of("Failed to get Main Summary", false);
 		}
@@ -91,9 +90,8 @@ public class MainSummaryParser extends AbstractSummaryParser {
 			errorMessage = summaryMessagePair.getFirst();
 		}
 		return MainSummary.builder()
-				.date(summaryDate)
 				.mainSummaryMessage(message)
-				.isComplete(isSuccess)
+				.isSuccess(isSuccess)
 				.isError(!isSuccess)
 				.errorMessage(errorMessage)
 				.build();

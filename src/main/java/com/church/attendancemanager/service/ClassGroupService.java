@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
-import com.church.attendancemanager.helper.Mapper;
 import com.church.attendancemanager.model.manager.entity.ClassGroup;
 import com.church.attendancemanager.repository.ClassGroupRepository;
 
@@ -21,9 +20,6 @@ import lombok.extern.slf4j.Slf4j;
 public class ClassGroupService {
 	@Autowired(required = false)
 	private ClassGroupRepository classGroupRepository;
-
-	@Autowired
-	private Mapper mapper;
 
 	public List<ClassGroup> getAllClassGroup() {
 		List<ClassGroup> classGroupList = classGroupRepository.findAll();

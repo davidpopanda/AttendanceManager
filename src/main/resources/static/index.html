@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>西浸主日學</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            margin: 20px;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        @media (max-width: 600px) {
+            table {
+                width: 100%;
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div><img src="/img/topBanner.jpg" alt title="topBannerImg"></div>
+
+
+<div>
+    <h2 style="color: #dd8e18">西浸主日學 - 每週出席人數</h2>
+    <label for="dateSelect"></label><input type="date" id="dateSelect" required>
+    <button onclick="makeGetSummaryByDateRequest()">Submit</button>
+    <h3>日期: <span id="summaryDate">載入中 ... </span></h3>
+
+    <div>
+        <table id="SummaryTable">
+            <thead>
+            <tr>
+                <th>班級</th>
+                <th>學生人數</th>
+                <th>老師人數</th>
+                <th>總數</th>
+                <th>未點名</th>
+                <th>有新同學</th>
+                <th>已點齊</th>
+            </tr>
+            </thead>
+            <tbody id="SummaryTableBody">
+            </tbody>
+        </table>
+
+        <table id="NewStudentTable">
+            <thead>
+            <tr>
+                <th>班別</th>
+                <th>新同學</th>
+            </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        hideTable("SummaryTable");
+        hideTable("NewStudentTable");
+        fetch('/summary')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('summaryDate').textContent = data.date;
+                populateSummaryTable(data);
+            })
+    });
+
+    function makeGetSummaryByDateRequest() {
+        hideTable("SummaryTable");
+        hideTable("NewStudentTable");
+        const selectedDate = document.getElementById("dateSelect").value;
+        document.getElementById('summaryDate').textContent = "Loading ... ";
+        fetch('/summary?date=' + selectedDate)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('summaryDate').textContent = data.date;
+                populateSummaryTable(data);
+            })
+    }
+
+    function hideTable(id) {
+        document.getElementById(id).style.display = "none";
+    }
+
+    function showTable(id) {
+        document.getElementById(id).style.display = "table";
+    }
+
+    function populateSummaryTable(data) {
+        const tableBody = document.getElementById("SummaryTableBody");
+        tableBody.innerHTML = "";
+
+        // Grade Summary
+        const gradeSummaryData = data.gradeSummaryList;
+        for (let i = 0; i < gradeSummaryData.length; i++) {
+            const summary = gradeSummaryData[i];
+            if (!summary.show) {
+                continue;
+            }
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                    <td>${summary.gradeName}</td>
+                    <td>${summary.studentCount}</td>
+                    <td>${summary.teacherCount}</td>
+                    <td>${summary.total}</td>
+                    <td>${summary.unfilledClasses}</td>
+                    <td>${summary.hasNewStudent ? '✓' : ''}</td>
+                    <td>${summary.complete ? '✓' : ''}</td>
+                `;
+            tableBody.appendChild(row);
+        }
+        // Main Summary
+        const mainSummary = data.mainSummary;
+        const row = document.createElement("tr");
+        row.innerHTML = `
+                    <td>總數</td>
+                    <td>${mainSummary.totalStudentCount}</td>
+                    <td>${mainSummary.totalTeacherCount}</td>
+                    <td>${mainSummary.total}</td>
+                    <td></td>
+                    <td></td>
+                    <td>${data.complete ? '✓' : ''}</td>
+                `;
+        tableBody.appendChild(row);
+        showTable("SummaryTable");
+    }
+</script>
+</body>
+</html>

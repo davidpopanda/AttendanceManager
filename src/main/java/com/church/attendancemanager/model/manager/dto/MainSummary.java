@@ -4,13 +4,13 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.SuperBuilder;
 
-import java.time.LocalDate;
-
 @EqualsAndHashCode(callSuper = true)
 @Data
 @SuperBuilder
 public class MainSummary extends Summary {
-	private LocalDate date;
 	private String mainSummaryMessage;
-	private Boolean isComplete;
+	private Boolean isSuccess;
+	private int totalStudentCount;
+	private int totalTeacherCount;
+	private int total;
 }

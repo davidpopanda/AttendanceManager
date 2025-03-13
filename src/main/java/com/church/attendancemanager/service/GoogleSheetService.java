@@ -16,6 +16,7 @@ import javax.annotation.Nonnull;
 
 import org.springframework.stereotype.Service;
 
+import com.church.attendancemanager.helper.Utils;
 import com.church.attendancemanager.model.googlesheetsummary.AbstractSummaryParser;
 import com.church.attendancemanager.model.googlesheetsummary.SummaryParserFactory;
 import com.church.attendancemanager.model.googlesheetsummary.SummaryType;
@@ -119,7 +120,6 @@ public class GoogleSheetService {
 		try {
 			setUp();
 		} catch (GeneralSecurityException | IOException e) {
-			e.printStackTrace();
 			log.error("Failed to setup connection to Google Sheet, error: {}", e.getMessage());
 			weeklySummary.setErrorMessage("Failed to setup connection to Google Sheet.");
 			weeklySummary.setIsSuccess(false);
@@ -138,8 +138,19 @@ public class GoogleSheetService {
 			isError |= gradeSummary.isError();
 		}
 
+		int totalStudents = 0;
+		int totalTeachers = 0;
+		for (GradeSummary gradeSummary : gradeSummaryList) {
+			totalStudents += gradeSummary.getStudentCount();
+			totalTeachers += gradeSummary.getTeacherCount();
+		}
+		int total = totalStudents + totalTeachers;
+		mainSummary.setTotalStudentCount(totalStudents);
+		mainSummary.setTotalTeacherCount(totalTeachers);
+		mainSummary.setTotal(total);
+
 		weeklySummary.setMainSummary(mainSummary);
-		weeklySummary.setDate(mainSummary.getDate());
+		weeklySummary.setDate(Utils.findClosestPastSunday(currentDate));
 		weeklySummary.setGradeSummaryList(gradeSummaryList);
 		weeklySummary.setIsSuccess(!mainSummary.isError() && !isError);
 

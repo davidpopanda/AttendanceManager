@@ -11,7 +11,6 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
-import com.church.attendancemanager.helper.Mapper;
 import com.church.attendancemanager.model.manager.entity.Person;
 import com.church.attendancemanager.repository.PersonRepository;
 
@@ -23,9 +22,6 @@ import lombok.extern.slf4j.Slf4j;
 public class PersonService {
 	@Autowired
 	PersonRepository personRepository;
-
-	@Autowired
-	private Mapper mapper;
 
 	public List<Person> getAllPerson() {
 		List<Person> personList = personRepository.findAll();

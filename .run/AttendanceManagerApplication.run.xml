@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+    <configuration default="false" name="AttendanceManagerApplication" type="SpringBootApplicationConfigurationType"
+                   factoryName="Spring Boot">
+        <option name="ACTIVE_PROFILES" value="2025A, no-database"/>
+        <module name="AttendanceManager"/>
+        <option name="SPRING_BOOT_MAIN_CLASS" value="com.church.attendancemanager.AttendanceManagerApplication"/>
+        <method v="2">
+            <option name="Make" enabled="true"/>
+        </method>
+    </configuration>
+</component>
