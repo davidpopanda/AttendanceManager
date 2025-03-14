@@ -32,7 +32,7 @@ change the active profile for the entrypoint in DockerFile
 change the MySQL connection string to NAS MySQL server
 `docker compose up --build`
 `docker save -o image attendancemanager-server`
-copy the image file to NAS docker directory
+copy the image file to NAS docker directory (/docker/attendance-manager)
 launch Container Manager in NAS DSM
 create a webserver for the image in WebStation
 
