@@ -55,6 +55,30 @@
                 padding: 8px;
             }
         }
+
+        .alert {
+            display: none; /* Hidden by default */
+            padding: 20px;
+            margin: 15px;
+            border: 1px solid transparent;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .alert.error {
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+
+        .closebtn {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            color: inherit;
+        }
     </style>
 </head>
 <body>
@@ -64,7 +88,13 @@
 <div>
     <h2 style="color: #dd8e18">西浸主日學 - 每週出席人數</h2>
     <label for="dateSelect"></label><input type="date" id="dateSelect" required>
-    <button onclick="makeGetSummaryByDateRequest()">Submit</button>
+    <button onclick="handleSummaryDateSubmit()">Submit</button>
+
+    <div id="alert" class="alert">
+        <span class="closebtn" onclick="this.parentElement.style.display='none';">&times;</span>
+        <strong id="alertMessage"></strong>
+    </div>
+
     <h3>日期: <span id="summaryDate">載入中 ... </span></h3>
 
     <div>
@@ -76,13 +106,15 @@
                 <th>老師人數</th>
                 <th>總數</th>
                 <th>未點名</th>
-                <th>有新同學</th>
                 <th>已點齊</th>
+                <th>有新同學</th>
             </tr>
             </thead>
             <tbody id="SummaryTableBody">
             </tbody>
         </table>
+
+        <h3 id="NewStudentTableTitle">新同學</h3>
 
         <table id="NewStudentTable">
             <thead>
@@ -91,7 +123,7 @@
                 <th>新同學</th>
             </tr>
             </thead>
-            <tbody>
+            <tbody id="NewStudentTableBody">
             </tbody>
         </table>
 
@@ -100,9 +132,11 @@
 
 
 <script>
+
     document.addEventListener('DOMContentLoaded', function () {
-        hideTable("SummaryTable");
-        hideTable("NewStudentTable");
+        hideElement("SummaryTable");
+        hideElement("NewStudentTable");
+        hideElement("NewStudentTableTitle");
         fetch('/summary')
             .then(response => response.json())
             .then(data => {
@@ -111,10 +145,7 @@
             })
     });
 
-    function makeGetSummaryByDateRequest() {
-        hideTable("SummaryTable");
-        hideTable("NewStudentTable");
-        const selectedDate = document.getElementById("dateSelect").value;
+    function makeGetSummaryRequest(selectedDate) {
         document.getElementById('summaryDate').textContent = "Loading ... ";
         fetch('/summary?date=' + selectedDate)
             .then(response => response.json())
@@ -124,17 +155,41 @@
             })
     }
 
-    function hideTable(id) {
+    function handleSummaryDateSubmit() {
+        hideElement("SummaryTable");
+        hideElement("NewStudentTable");
+        hideElement("NewStudentTableTitle");
+        const selectedDateValue = document.getElementById("dateSelect").value;
+        const alertDiv = document.getElementById("alert");
+        const alertMessage = document.getElementById("alertMessage");
+
+        const selectedDate = new Date(selectedDateValue);
+        const selectedYear = selectedDate.getFullYear();
+
+        if (selectedYear !== 2025) {
+            alertMessage.innerText = "暫時只支援2025記錄";
+            alertDiv.className = "alert error";
+            alertDiv.style.display = "block";
+        } else {
+            alertDiv.style.display = "none";
+            makeGetSummaryRequest(selectedDateValue);
+        }
+    }
+
+    function hideElement(id) {
         document.getElementById(id).style.display = "none";
     }
 
-    function showTable(id) {
+    function showElement(id) {
         document.getElementById(id).style.display = "table";
     }
 
     function populateSummaryTable(data) {
-        const tableBody = document.getElementById("SummaryTableBody");
-        tableBody.innerHTML = "";
+        const summaryTable = document.getElementById("SummaryTableBody");
+        summaryTable.innerHTML = "";
+
+        const newStudentTable = document.getElementById("NewStudentTableBody");
+        newStudentTable.innerHTML = "";
 
         // Grade Summary
         const gradeSummaryData = data.gradeSummaryList;
@@ -153,8 +208,27 @@
                     <td>${summary.hasNewStudent ? '✓' : ''}</td>
                     <td>${summary.complete ? '✓' : ''}</td>
                 `;
-            tableBody.appendChild(row);
+            summaryTable.appendChild(row);
+
+            // New Student Table Body
+            const newStudentsData = summary.newStudentMap;
+            for (const className in newStudentsData) {
+                const newStudents = newStudentsData[className];
+                for (let j = 0; j < newStudents.length; j++) {
+                    const studentRow = document.createElement("tr");
+                    studentRow.innerHTML = `
+                    <td>${className}</td>
+                    <td>${newStudents[j]}</td>
+                `;
+                    newStudentTable.appendChild(studentRow);
+                }
+            }
         }
+        if (newStudentTable.children.length !== 0) {
+            showElement("NewStudentTable");
+            showElement("NewStudentTableTitle")
+        }
+
         // Main Summary
         const mainSummary = data.mainSummary;
         const row = document.createElement("tr");
@@ -167,8 +241,8 @@
                     <td></td>
                     <td>${data.complete ? '✓' : ''}</td>
                 `;
-        tableBody.appendChild(row);
-        showTable("SummaryTable");
+        summaryTable.appendChild(row);
+        showElement("SummaryTable");
     }
 </script>
 </body>

@@ -58,3 +58,7 @@ When changing to a new config change the below items
 1. create the configuration file
 2. update Dockerfile to use the new config
 3. build and deploy again
+
+Summary Main Page:
+http://localhost:8080/
+http://localhost:8080/summary-page
