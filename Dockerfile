@@ -93,4 +93,4 @@ COPY ./src/main/resources/server_credentials.json /src/main/resources/server_cre
 
 EXPOSE 8080
 
-ENTRYPOINT [ "java",  "-Dspring.profiles.active=2025B", "org.springframework.boot.loader.JarLauncher" ]
+ENTRYPOINT [ "java",  "-Dspring.profiles.active=2026A", "org.springframework.boot.loader.JarLauncher" ]

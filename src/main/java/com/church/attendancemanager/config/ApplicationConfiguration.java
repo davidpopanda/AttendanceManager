@@ -63,4 +63,12 @@ public class ApplicationConfiguration {
 	static class EnvProfile2025B {
 
 	}
+
+	@Profile("2026A")
+	@PropertySource("classpath:application.properties")
+	@PropertySource("classpath:application-2026A.properties")
+	@Configuration(value = "envProfile", proxyBeanMethods = false)
+	static class EnvProfile2026A {
+
+	}
 }
