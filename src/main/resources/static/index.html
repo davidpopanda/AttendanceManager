@@ -47,6 +47,7 @@
             margin: 10px auto; /* Center the table with auto margins */
             background-color: white; /* Ensure background is white to see rounded corners */
             padding: 10px; /* Optional, can adjust padding as per requirement */
+            border-radius: 5px;
         }
 
         th, td {
@@ -239,8 +240,8 @@
                     <td>${summary.teacherCount}</td>
                     <td>${summary.total}</td>
                     <td>${summary.unfilledClasses}</td>
+                     <td>${summary.complete ? '✓' : ''}</td>
                     <td>${summary.hasNewStudent ? '✓' : ''}</td>
-                    <td>${summary.complete ? '✓' : ''}</td>
                 `;
             summaryTable.appendChild(row);
 
@@ -271,8 +272,8 @@
                 <td>${mainSummary.totalTeacherCount}</td>
                 <td>${mainSummary.total}</td>
                 <td></td>
-                <td></td>
                 <td>${data.complete ? '✓' : ''}</td>
+                <td></td>
             `;
         summaryTable.appendChild(row);
         showElement("SummaryTable");

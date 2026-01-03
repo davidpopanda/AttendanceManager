@@ -43,7 +43,8 @@ create a webserver for the image in WebStation
 5. Next -> Done
 6. Go to Web Station to configure the web portal... -> Okay
 7. Port type: Port based
-8. Update Port Number (if the web server already exist for port 1212/2323, just change it to the new running service)
+8. Update Port Number (if the web server already exist for port 1212/2323, Web Station > Web Portal > Edit the abnormal
+   portal to use the new container)
    HTTP Port: 1212
    HTTPS Port: 2323
 9. Create
@@ -62,3 +63,5 @@ When changing to a new config change the below items
 Summary Main Page:
 http://localhost:8080/
 http://localhost:8080/summary-page
+https://pofamily.synology.me:2323
+https://pofamily.synology.me:2323/summary-page
