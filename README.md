@@ -65,10 +65,9 @@ https://pofamily.synology.me:2323/summary-page
 
 1. create application property file for the new year
 2. update all the spreadsheet link & column config
-3. in Google Sheet give permission to "church-attendance-manage@appspot.gserviceaccount.com" 
+3. in Google Sheet give permission to "church-attendance-manage@appspot.gserviceaccount.com"
 3. change project to new config (below session)
 4. in index.html change checking of year to 20xx
-
 
 ## When changing to a new config change the below items
 
@@ -81,3 +80,17 @@ http://localhost:8080/
 http://localhost:8080/summary-page
 https://pofamily.synology.me:2323
 https://pofamily.synology.me:2323/summary-page
+
+## Expired Google Oauth Private Key
+
+if getting this error when fetching the spreadsheet:
+
+error: 400 Bad Request
+{
+"error" : "invalid_grant",
+"error_description" : "Invalid JWT Signature."
+}
+
+it means the server_credentials is expired, a new one needs to be generated for the default service account
+Go to Google Cloud > Identity & Access > Service Accounts > Keys > Add Key > Create New Key > Copy the content to
+server_credentials.json
