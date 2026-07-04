@@ -32,8 +32,9 @@ build/
 ### VS Code ###
 .vscode/
 
-credentials.json
+
 image
 
 ### Credentilas ###
-*credentials*.json
+server_credentials.json
+credentials.json
