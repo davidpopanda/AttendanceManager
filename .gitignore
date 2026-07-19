@@ -39,3 +39,4 @@ image
 ### Credentilas ###
 server_credentials.json
 credentials.json
+secret.properties
