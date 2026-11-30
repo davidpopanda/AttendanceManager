@@ -207,9 +207,18 @@ public class GradeSummaryParser extends AbstractSummaryParser {
 			rowCount += 1;
 		}
 		log.info("extracted newStudentCountsMap: {} ", classHasNewStudentMap);
-		if (classHasNewStudentMap.isEmpty()) {
-			log.info("All class in Grade: {} is empty.", grade.name);
-			for (String className : classNames) {
+
+		/*
+		 * To fix a bug: If the last class in the list is not filled, the
+		 * columns will not be parsed from the sheet even if it is in the range
+		 * (since the cells are empty). So that class will be missed and never
+		 * processed.
+		 */
+		for (String className : classNames) {
+			if (classHasNewStudentMap.get(className) == null) {
+				log.info(
+						"Class {} is empty in Grade: {} is empty when parsing the new student columns. Back filling the newStudent collection for this class",
+						className, grade.name);
 				classHasNewStudentMap.put(className, null);
 			}
 		}

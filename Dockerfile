@@ -88,6 +88,8 @@ COPY --from=extract build/target/extracted/snapshot-dependencies/ ./
 COPY --from=extract build/target/extracted/application/ ./
 
 # Copy credentials to Docker
+COPY secret.properties secret.properties
+COPY ./src/main/resources/server_credentials.json /src/main/resources/server_credentials.json
 COPY ./src/main/resources/credentials.json /src/main/resources/credentials.json
 COPY ./src/main/resources/server_credentials.json /src/main/resources/server_credentials.json
 
